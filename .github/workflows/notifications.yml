@@ -70,4 +70,5 @@ jobs:
         env:
           NOTIFY_MODE: ${{ steps.mode.outputs.value }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: node run.js

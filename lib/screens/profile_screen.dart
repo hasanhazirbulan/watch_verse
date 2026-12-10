@@ -622,45 +622,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // TV Time-style recent watches, split into two glanceable poster trays:
-  // "Movies" and "Series" (shows are de-duplicated to the latest episode each).
+  // "Movies" (from the activity log) and "Series" (from the tracked-shows
+  // collection — see [seriesTrayItems]).
   Widget _recentTrays() {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: TvTrackingService.instance.activityStream(limit: 60),
-      builder: (context, snap) {
-        final items = snap.data ?? const <Map<String, dynamic>>[];
-        final movies =
-            items.where((a) => a['kind'] == 'movie').toList();
-        final series = <Map<String, dynamic>>[];
-        final seenShows = <int>{};
-        for (final a in items) {
-          if (a['kind'] == 'episode' || a['kind'] == 'season') {
-            if (seenShows.add((a['showId'] ?? 0) as int)) series.add(a);
-          }
-        }
-        if (movies.isEmpty && series.isEmpty) return const SizedBox.shrink();
-        final l10n = AppLocalizations.of(context)!;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (movies.isNotEmpty)
-              _recentTray(
-                l10n.profileMoviesTitle,
-                movies,
-                () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const WatchedMoviesScreen())),
-              ),
-            if (series.isNotEmpty)
-              _recentTray(
-                l10n.profileSeriesTitle,
-                series,
-                () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const UpNextScreen(initialTab: 1))),
-              ),
-          ],
-        );
-      },
+      builder: (context, snap) => StreamBuilder<List<Map<String, dynamic>>>(
+        stream: TvTrackingService.instance.trackedShowsStream(),
+        builder: (context, showsSnap) => _buildRecentTrays(
+            snap.data ?? const [], showsSnap.data ?? const []),
+      ),
+    );
+  }
+
+  Widget _buildRecentTrays(
+      List<Map<String, dynamic>> items, List<Map<String, dynamic>> shows) {
+    final movies = items.where((a) => a['kind'] == 'movie').toList();
+    final series = seriesTrayItems(shows);
+    if (movies.isEmpty && series.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (movies.isNotEmpty)
+          _recentTray(
+            l10n.profileMoviesTitle,
+            movies,
+            () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const WatchedMoviesScreen())),
+          ),
+        if (series.isNotEmpty)
+          _recentTray(
+            l10n.profileSeriesTitle,
+            series,
+            () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const UpNextScreen(initialTab: 1))),
+          ),
+      ],
     );
   }
 
@@ -722,7 +722,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final title = ((isMovie ? a['title'] : a['showName']) ?? '') as String;
     final sub = isMovie
         ? l10n.profileMovieLabel
-        : kind == 'season'
+        : kind == 'show'
+            ? l10n.profileSeriesTitle
+            : kind == 'season'
             ? l10n.profileSeasonLabel('${a['season'] ?? ''}')
             : l10n.profileEpisodeLabel('${a['season'] ?? ''}', '${a['episode'] ?? ''}');
     return Semantics(
@@ -756,3 +758,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     openMedia(context, item);
   }
 }
+
+/// The profile's "Series" tray, built from the tracked-shows collection
+/// (already newest-`updatedAt` first) rather than the activity log: adding a
+/// show, the batch "catch up" and the IMDb import write no activity entry,
+/// so an activity-only tray left those shows off the profile.
+List<Map<String, dynamic>> seriesTrayItems(List<Map<String, dynamic>> shows) => [
+      for (final s in shows)
+        if (s['id'] is num)
+          {
+            'kind': 'show',
+            'showId': (s['id'] as num).toInt(),
+            'showName': (s['name'] ?? '') as String,
+            'posterPath': (s['posterPath'] ?? '') as String,
+          },
+    ];

@@ -223,7 +223,7 @@ class TitleWordleState {
 /// Spoiler-free share text, e.g.
 ///
 /// ```
-/// WatchVerse Title Wordle #12 🎬 3/6
+/// Reelog Title Wordle #12 🎬 3/6
 /// ⬛🟨⬛ ⬛🟩⬛⬛
 /// ...
 /// ```
@@ -239,7 +239,7 @@ String titleWordleShareText({
   final emoji = mode == MediaType.movie ? '🎬' : '📺';
   final score = won ? '${guesses.length}' : 'X';
   final buf = StringBuffer(
-    'WatchVerse Title Wordle #$puzzleNumber $emoji $score/$titleWordleMaxGuesses',
+    'Reelog Title Wordle #$puzzleNumber $emoji $score/$titleWordleMaxGuesses',
   );
   for (final g in guesses) {
     final scores = scoreGuess(g, letters);

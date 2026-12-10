@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'WatchVerse';
+  String get appTitle => 'Reelog';
 
   @override
   String get loginSubtitle => 'Track the movies & shows you love';
@@ -59,7 +59,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccountTitle => 'Create account';
 
   @override
-  String get createAccountSubtitle => 'Join WatchVerse to start tracking';
+  String get createAccountSubtitle => 'Join Reelog to start tracking';
 
   @override
   String get usernameHint => 'Username';
@@ -560,7 +560,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRetryAction => 'Try again';
 
   @override
-  String get homeFindFriendsBannerTitle => 'Find friends on WatchVerse';
+  String get homeFindFriendsBannerTitle => 'Find friends on Reelog';
 
   @override
   String get homeFindFriendsBannerBody =>
@@ -876,7 +876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get socialFollow => 'Follow';
 
   @override
-  String get socialDefaultUserName => 'WatchVerse user';
+  String get socialDefaultUserName => 'Reelog user';
 
   @override
   String get commentWCommentsLabel => 'Comments';
@@ -1019,10 +1019,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pubProfileLists => 'Lists';
 
   @override
-  String get pubProfileDefaultUserName => 'WatchVerse user';
+  String get pubProfileDefaultUserName => 'Reelog user';
 
   @override
-  String get pubProfileMemberLabel => 'WatchVerse member';
+  String get pubProfileMemberLabel => 'Reelog member';
 
   @override
   String get pubProfileFilms => 'Films';
@@ -1093,7 +1093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeAppTitle => 'WatchVerse';
+  String get homeAppTitle => 'Reelog';
 
   @override
   String get homeGuestLabel => 'Browsing as guest';
@@ -1540,7 +1540,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockedTitle => 'Blocked Users';
 
   @override
-  String get blockedDefaultUserName => 'WatchVerse user';
+  String get blockedDefaultUserName => 'Reelog user';
 
   @override
   String get blockedUnblockButton => 'Unblock';
@@ -1649,13 +1649,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeWatchVersePro => 'WatchVerse Pro';
+  String get homeReelogPro => 'Reelog Pro';
 
   @override
-  String get proSheetTitle => 'WatchVerse Pro';
+  String get proSheetTitle => 'Reelog Pro';
 
   @override
-  String get proSheetSubtitle => 'Unlock the full WatchVerse experience';
+  String get proSheetSubtitle => 'Unlock the full Reelog experience';
 
   @override
   String get proFeatureStats => 'Advanced watch stats & charts';
@@ -1709,7 +1709,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proNotConfigured => 'Pro isn\'t available yet — check back soon';
 
   @override
-  String get proActiveBadge => 'Your WatchVerse subscription is active';
+  String get proActiveBadge => 'Your Reelog subscription is active';
 
   @override
   String get proSignInToContinue => 'Sign In to Continue';
@@ -1720,7 +1720,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proListLimitReached =>
-      'Free accounts get 3 custom lists — upgrade to WatchVerse Pro for unlimited lists.';
+      'Free accounts get 3 custom lists — upgrade to Reelog Pro for unlimited lists.';
 
   @override
   String get proUnlockStats => 'Unlock with Pro';
@@ -1742,7 +1742,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importIntro =>
-      'Bring your history over from Letterboxd or IMDb. Nothing already in WatchVerse is overwritten — your existing ratings and watched films are kept, and importing the same file again won\'t create duplicates.';
+      'Bring your history over from Letterboxd or IMDb. Nothing already in Reelog is overwritten — your existing ratings and watched films are kept, and importing the same file again won\'t create duplicates.';
 
   @override
   String get importLetterboxdHeading => 'Letterboxd';
@@ -2661,7 +2661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String yirShareText(String year) {
-    return 'My $year on WatchVerse';
+    return 'My $year on Reelog';
   }
 
   @override

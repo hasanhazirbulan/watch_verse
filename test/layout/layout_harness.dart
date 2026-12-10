@@ -106,7 +106,7 @@ Future<void> installFakeBackend() async {
   debugDefaultTargetPlatformOverride = null;
   InAppPurchasePlatform.instance = _FakeStore();
   PackageInfo.setMockInitialValues(
-    appName: 'WatchVerse',
+    appName: 'Reelog',
     packageName: 'com.watchverse.app',
     version: '1.0.1',
     buildNumber: '26',

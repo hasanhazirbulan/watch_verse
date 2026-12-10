@@ -11,7 +11,7 @@ import 'package:watch_verse/services/tv_tracking_service.dart';
 /// Full-library data export: every movie, show, diary entry, and list as
 /// CSV, shared via the system share sheet in one action.
 ///
-/// Free for everyone, not a Pro perk — a WatchVerse library should always be
+/// Free for everyone, not a Pro perk — a Reelog library should always be
 /// yours to take elsewhere, no subscription required. This category has
 /// twice in 2026 validated the fear this answers (TV Time deleting
 /// histories on shutdown, Trakt reneging on its pricing promises to the
@@ -47,7 +47,7 @@ class ExportService {
           m['releaseDate'] ?? '',
         ],
     ];
-    return _csvFile(rows, 'watchverse_movies.csv');
+    return _csvFile(rows, 'reelog_movies.csv');
   }
 
   Future<XFile> _showsFile() async {
@@ -65,7 +65,7 @@ class ExportService {
           s['userRating'] ?? '',
         ],
     ];
-    return _csvFile(rows, 'watchverse_shows.csv');
+    return _csvFile(rows, 'reelog_shows.csv');
   }
 
   Future<XFile> _diaryFile() async {
@@ -80,7 +80,7 @@ class ExportService {
           e['note'] ?? '',
         ],
     ];
-    return _csvFile(rows, 'watchverse_diary.csv');
+    return _csvFile(rows, 'reelog_diary.csv');
   }
 
   Future<XFile> _listsFile() async {
@@ -94,7 +94,7 @@ class ExportService {
           (l['public'] == true) ? 'yes' : 'no',
         ],
     ];
-    return _csvFile(rows, 'watchverse_lists.csv');
+    return _csvFile(rows, 'reelog_lists.csv');
   }
 
   Future<XFile> _csvFile(List<List<dynamic>> rows, String name) async {

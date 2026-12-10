@@ -6,10 +6,19 @@ Run it once the previous version is approved / Ready for Sale:
     pip install pyjwt cryptography requests
     ASC_ISSUER_ID=... python3 tool/asc_release.py 1.0.1 26            # prepare only
     ASC_ISSUER_ID=... python3 tool/asc_release.py 1.0.1 26 --submit   # and submit
+    ASC_ISSUER_ID=... python3 tool/asc_release.py 1.0.1 27 --rebrand  # + rename metadata
 
 What it does, in order:
-1. Creates the App Store version (or reuses it if it already exists).
-2. Sets the English "What's New" text (WHATS_NEW below).
+1. Creates the App Store version (or reuses it if it already exists). A
+   version still open after a rejection is reused and renumbered instead,
+   since App Store Connect allows only one editable version at a time.
+2. Sets the English "What's New" text (WHATS_NEW below) — skipped while
+   nothing is live yet, because a first release has no "What's New".
+   With --rebrand, also replaces OLD_NAME with NEW_NAME in every text field
+   App Review reads: app name/subtitle, version description/keywords/
+   promotional text, and the subscription group + subscription names
+   (guideline 4.1 rejection, 2026-12: "WatchVerse" read as a copy of
+   "ViewVerse").
 3. Attaches the processed build with that build number.
 4. Replaces the screenshot sets with build/screenshots/* (made by
    tool/app_store_screenshots.sh), one set per entry in SETS.
@@ -31,6 +40,13 @@ APP_ID = '6797998286'
 KEY_ID = os.environ.get('ASC_KEY_ID', 'MG839P5X8H')
 ISSUER = os.environ.get('ASC_ISSUER_ID')
 LOCALE = 'en-US'
+OLD_NAME, NEW_NAME = 'WatchVerse', 'Reelog'
+# Full App Store name. Not just OLD_NAME swapped: the old name's
+# "Movie & TV Tracker" tail was ViewVerse's exact tail too.
+APP_NAME = 'Reelog: Movie & TV Diary'
+# appStoreState values of a version that can still be edited and resubmitted.
+EDITABLE = {'PREPARE_FOR_SUBMISSION', 'REJECTED', 'METADATA_REJECTED',
+            'DEVELOPER_REJECTED', 'INVALID_BINARY'}
 
 # screenshotDisplayType -> folder under build/screenshots.
 SETS = {
@@ -46,6 +62,61 @@ WHATS_NEW = """\
 • Where you left off: shows you haven't touched in a month get a spoiler-free recap of the last episodes you watched.
 • Redesigned Games hub, and layouts made for iPhone Duo, iPad and landscape.
 • Fixes: subscriptions now end correctly, imported films show their hours right away, PNG profile photos work, and you can remove your photo."""
+
+# Set with --rebrand. The pre-rename description claimed "no in-app
+# purchases", which stopped being true when Pro/Patron shipped.
+DESCRIPTION = """\
+Reelog is a movie and TV diary that helps you decide what to watch next.
+
+FITS TONIGHT
+Tell it how much time you have — 30 minutes to 4 hours — and see the movies on your watchlist and the runs of next episodes that fit, optionally only what's on your streaming services.
+
+COMMON GROUND
+On a friend's profile, see the titles on both your watchlists, how often your ratings agree, and start a "What should we watch?" poll in one tap.
+
+WHERE YOU LEFT OFF
+Shows you haven't touched in a month get a spoiler-free recap of the last episodes you watched.
+
+TRACK EVERYTHING
+• Watchlist, ratings, favorites and a dated diary with rewatches and notes
+• Episode tracking with Up Next, My Shows and upcoming air dates
+• Custom lists and public lists you can follow
+• Pick your region and services to see where to stream
+• Stats: time watched, genres, busiest days, and a shareable Year in Review
+
+WITH FRIENDS
+Follow friends, see their activity, comment with GIFs, and vote in watch polls. Blocking and reporting are built in.
+
+GAMES
+Six free movie and TV games, including a daily movie puzzle, Frames, Title Wordle and Who's the Actor? No streaks — skip a day without losing anything.
+
+YOUR DATA STAYS YOURS
+Import your history from Letterboxd or IMDb, and export everything to CSV for free at any time. No ads. Delete your account from inside the app.
+
+REELOG PRO AND PATRON (OPTIONAL)
+Reelog is free to use. Optional auto-renewing subscriptions are available monthly or yearly:
+• Pro: unlimited custom lists and advanced stats
+• Patron: everything in Pro, plus profile themes and a Patron badge
+Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; manage or cancel them in your App Store account settings.
+
+Movie and TV data provided by The Movie Database (TMDB). Reelog uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by JustWatch.
+
+Terms of Use (EULA): https://watchvers.web.app/terms-of-service.html
+Privacy Policy: https://watchvers.web.app/privacy-policy.html"""
+
+PROMOTIONAL_TEXT = ('Log every movie and show you watch, find what fits tonight, '
+                    'and see what you and your friends both want to watch. No ads.')
+GROUP_NAME = 'Reelog Pro'
+REVIEW_NOTES = (
+    'Regarding the guideline 4.1 rejection: the app has been renamed from '
+    '"WatchVerse" to "Reelog" (app name, icon, in-app text, screenshots, '
+    'subscription names, description, legal pages). It has no association '
+    'with "ViewVerse" or any other app. The subscription group is now '
+    '"Reelog Pro". The only leftover is the demo account email, which '
+    "contains the old name (it is only a login).\n\n"
+    'The app also supports "Continue as guest" from the login screen for '
+    'browsing without an account; full social/profile features require '
+    'sign-in with the credentials above.')
 
 API = 'https://api.appstoreconnect.apple.com'
 
@@ -73,6 +144,17 @@ def ensure_version(version):
     if found:
         print(f'version {version}: exists ({found[0]["attributes"]["appStoreState"]})')
         return found[0]['id']
+    open_versions = [v for v in call(
+        'GET', f'/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS')['data']
+        if v['attributes']['appStoreState'] in EDITABLE]
+    if open_versions:
+        v = open_versions[0]
+        call('PATCH', f'/v1/appStoreVersions/{v["id"]}', {'data': {
+            'type': 'appStoreVersions', 'id': v['id'],
+            'attributes': {'versionString': version}}})
+        print(f'version {v["attributes"]["versionString"]} '
+              f'({v["attributes"]["appStoreState"]}): renumbered to {version}')
+        return v['id']
     created = call('POST', '/v1/appStoreVersions', {'data': {
         'type': 'appStoreVersions',
         'attributes': {'platform': 'IOS', 'versionString': version},
@@ -115,8 +197,15 @@ def upload_screenshot(set_id, path):
     for op in shot['attributes']['uploadOperations']:
         chunk = data[op['offset']:op['offset'] + op['length']]
         headers = {h['name']: h['value'] for h in op['requestHeaders']}
-        requests.request(op['method'], op['url'], data=chunk,
-                         headers=headers).raise_for_status()
+        for attempt in range(4):  # the asset host drops connections now and then
+            try:
+                requests.request(op['method'], op['url'], data=chunk,
+                                 headers=headers, timeout=120).raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt == 3:
+                    raise
+                time.sleep(5 * (attempt + 1))
     call('PATCH', f'/v1/appScreenshots/{shot["id"]}', {'data': {
         'type': 'appScreenshots', 'id': shot['id'],
         'attributes': {'uploaded': True,
@@ -146,7 +235,88 @@ def replace_screenshots(loc_id):
         print(f'{display_type}: uploaded {len(files)} screenshots')
 
 
+def has_live_version():
+    return any(v['attributes']['appStoreState'] == 'READY_FOR_SALE' for v in call(
+        'GET', f'/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS')['data'])
+
+
+def _rename(kind, item, fields, **fixed):
+    attrs = {f: item['attributes'][f].replace(OLD_NAME, NEW_NAME)
+             for f in fields if OLD_NAME in (item['attributes'].get(f) or '')}
+    attrs.update({f: v for f, v in fixed.items() if item['attributes'].get(f) != v})
+    if attrs:
+        call('PATCH', f'/v1/{kind}/{item["id"]}', {'data': {
+            'type': kind, 'id': item['id'], 'attributes': attrs}})
+        print(f'{kind} {item["attributes"].get("locale", "")}: renamed {sorted(attrs)}')
+
+
+def rebrand(version_id):
+    infos = call('GET', f'/v1/apps/{APP_ID}/appInfos')['data']
+    for info in infos:
+        a = info['attributes']
+        if a.get('appStoreState') == 'READY_FOR_SALE' or a.get('state') == 'READY_FOR_DISTRIBUTION':
+            continue  # the live app info is read-only; the editable one follows
+        for loc in call('GET', f'/v1/appInfos/{info["id"]}/appInfoLocalizations')['data']:
+            _rename('appInfoLocalizations', loc, ['subtitle'], name=APP_NAME)
+    for loc in call('GET', f'/v1/appStoreVersions/{version_id}'
+                    '/appStoreVersionLocalizations')['data']:
+        if loc['attributes']['locale'] == LOCALE:
+            _rename('appStoreVersionLocalizations', loc, ['keywords', 'whatsNew'],
+                    description=DESCRIPTION, promotionalText=PROMOTIONAL_TEXT)
+        else:
+            _rename('appStoreVersionLocalizations', loc,
+                    ['description', 'keywords', 'promotionalText', 'whatsNew'])
+    for group in call('GET', f'/v1/apps/{APP_ID}/subscriptionGroups')['data']:
+        _rename('subscriptionGroups', group, ['referenceName'])
+        for loc in call('GET', f'/v1/subscriptionGroups/{group["id"]}'
+                        '/subscriptionGroupLocalizations')['data']:
+            try:
+                # customAppName set explicitly: left empty, StoreKit's sheet
+                # kept showing the cached old app name under the product.
+                _rename('subscriptionGroupLocalizations', loc, [],
+                        name=GROUP_NAME, customAppName=NEW_NAME)
+            except SystemExit as e:
+                # Locked while a rejected submission still holds the group.
+                print(f'subscription group name NOT renamed: {str(e)[:120]}…')
+        for sub in call('GET', f'/v1/subscriptionGroups/{group["id"]}/subscriptions')['data']:
+            # productId can't change; name is the internal reference name.
+            try:
+                _rename('subscriptions', sub, ['name', 'reviewNote'])
+            except SystemExit as e:
+                print(f'subscription {sub["attributes"]["productId"]} NOT renamed: '
+                      f'{str(e)[:120]}…')
+            for loc in call('GET', f'/v1/subscriptions/{sub["id"]}'
+                            '/subscriptionLocalizations')['data']:
+                _rename('subscriptionLocalizations', loc, ['name', 'description'])
+    detail = call('GET', f'/v1/appStoreVersions/{version_id}'
+                  '/appStoreReviewDetail')['data']
+    if detail and detail['attributes'].get('notes') != REVIEW_NOTES:
+        call('PATCH', f'/v1/appStoreReviewDetails/{detail["id"]}', {'data': {
+            'type': 'appStoreReviewDetails', 'id': detail['id'],
+            'attributes': {'notes': REVIEW_NOTES}}})
+        print('review notes: set')
+
+
 def submit(version_id):
+    # After a rejection the old submission sits in UNRESOLVED_ISSUES, still
+    # holding the version (and any first-time subscriptions), and App Store
+    # Connect refuses a new one until it's resolved: resubmit that one.
+    for old in call('GET', f'/v1/reviewSubmissions?filter[app]={APP_ID}'
+                    '&filter[state]=UNRESOLVED_ISSUES')['data']:
+        call('PATCH', f'/v1/reviewSubmissions/{old["id"]}', {'data': {
+            'type': 'reviewSubmissions', 'id': old['id'],
+            'attributes': {'submitted': True}}})
+        print(f'resubmitted {old["id"]} for review')
+        return
+    # Subscriptions never approved yet must ride along with the version.
+    for group in call('GET', f'/v1/apps/{APP_ID}/subscriptionGroups')['data']:
+        for sub in call('GET', f'/v1/subscriptionGroups/{group["id"]}/subscriptions')['data']:
+            if sub['attributes']['state'] == 'READY_TO_SUBMIT':
+                call('POST', '/v1/subscriptionSubmissions', {'data': {
+                    'type': 'subscriptionSubmissions',
+                    'relationships': {'subscription': {
+                        'data': {'type': 'subscriptions', 'id': sub['id']}}}}})
+                print(f'subscription {sub["attributes"]["productId"]}: added for review')
     sub = call('POST', '/v1/reviewSubmissions', {'data': {
         'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
         'relationships': {'app': {'data': {'type': 'apps', 'id': APP_ID}}}}})['data']
@@ -169,10 +339,15 @@ def main():
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     version_id = ensure_version(version)
     loc_id = localization(version_id)
-    call('PATCH', f'/v1/appStoreVersionLocalizations/{loc_id}', {'data': {
-        'type': 'appStoreVersionLocalizations', 'id': loc_id,
-        'attributes': {'whatsNew': WHATS_NEW}}})
-    print("what's new: set")
+    if '--rebrand' in sys.argv:
+        rebrand(version_id)
+    if has_live_version():
+        call('PATCH', f'/v1/appStoreVersionLocalizations/{loc_id}', {'data': {
+            'type': 'appStoreVersionLocalizations', 'id': loc_id,
+            'attributes': {'whatsNew': WHATS_NEW}}})
+        print("what's new: set")
+    else:
+        print("what's new: skipped (first release)")
     attach_build(version_id, version, build_number)
     replace_screenshots(loc_id)
     if '--submit' in sys.argv:

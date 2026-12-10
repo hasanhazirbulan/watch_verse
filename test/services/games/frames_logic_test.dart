@@ -123,14 +123,14 @@ void main() {
         FramesGuess(10, 'Answer'),
       ]),
     );
-    expect(text, 'WatchVerse Frames #123 🎬\n🟥⬜🟩⬛⬛⬛');
+    expect(text, 'Reelog Frames #123 🎬\n🟥⬜🟩⬛⬛⬛');
     expect(
       framesShareText(
         puzzleNumber: 1,
         mode: MediaType.tv,
         state: const FramesState(10, []),
       ),
-      'WatchVerse Frames #1 📺\n⬛⬛⬛⬛⬛⬛',
+      'Reelog Frames #1 📺\n⬛⬛⬛⬛⬛⬛',
     );
   });
 

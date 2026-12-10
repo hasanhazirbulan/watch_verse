@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App name shown on the login header
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse'**
+  /// **'Reelog'**
   String get appTitle;
 
   /// No description provided for @loginSubtitle.
@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @createAccountSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join WatchVerse to start tracking'**
+  /// **'Join Reelog to start tracking'**
   String get createAccountSubtitle;
 
   /// No description provided for @usernameHint.
@@ -1041,7 +1041,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFindFriendsBannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Find friends on WatchVerse'**
+  /// **'Find friends on Reelog'**
   String get homeFindFriendsBannerTitle;
 
   /// No description provided for @homeFindFriendsBannerBody.
@@ -1617,7 +1617,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialDefaultUserName.
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse user'**
+  /// **'Reelog user'**
   String get socialDefaultUserName;
 
   /// No description provided for @commentWCommentsLabel.
@@ -1869,13 +1869,13 @@ abstract class AppLocalizations {
   /// No description provided for @pubProfileDefaultUserName.
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse user'**
+  /// **'Reelog user'**
   String get pubProfileDefaultUserName;
 
   /// No description provided for @pubProfileMemberLabel.
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse member'**
+  /// **'Reelog member'**
   String get pubProfileMemberLabel;
 
   /// No description provided for @pubProfileFilms.
@@ -2001,7 +2001,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAppTitle.
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse'**
+  /// **'Reelog'**
   String get homeAppTitle;
 
   /// No description provided for @homeGuestLabel.
@@ -2799,7 +2799,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockedDefaultUserName.
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse user'**
+  /// **'Reelog user'**
   String get blockedDefaultUserName;
 
   /// No description provided for @blockedUnblockButton.
@@ -2982,22 +2982,22 @@ abstract class AppLocalizations {
   /// **'{count} votes'**
   String watchPollOptionVotesPlural(String count);
 
-  /// No description provided for @homeWatchVersePro.
+  /// No description provided for @homeReelogPro.
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse Pro'**
-  String get homeWatchVersePro;
+  /// **'Reelog Pro'**
+  String get homeReelogPro;
 
   /// No description provided for @proSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'WatchVerse Pro'**
+  /// **'Reelog Pro'**
   String get proSheetTitle;
 
   /// No description provided for @proSheetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock the full WatchVerse experience'**
+  /// **'Unlock the full Reelog experience'**
   String get proSheetSubtitle;
 
   /// No description provided for @proFeatureStats.
@@ -3099,7 +3099,7 @@ abstract class AppLocalizations {
   /// No description provided for @proActiveBadge.
   ///
   /// In en, this message translates to:
-  /// **'Your WatchVerse subscription is active'**
+  /// **'Your Reelog subscription is active'**
   String get proActiveBadge;
 
   /// No description provided for @proSignInToContinue.
@@ -3117,7 +3117,7 @@ abstract class AppLocalizations {
   /// No description provided for @proListLimitReached.
   ///
   /// In en, this message translates to:
-  /// **'Free accounts get 3 custom lists — upgrade to WatchVerse Pro for unlimited lists.'**
+  /// **'Free accounts get 3 custom lists — upgrade to Reelog Pro for unlimited lists.'**
   String get proListLimitReached;
 
   /// No description provided for @proUnlockStats.
@@ -3159,7 +3159,7 @@ abstract class AppLocalizations {
   /// No description provided for @importIntro.
   ///
   /// In en, this message translates to:
-  /// **'Bring your history over from Letterboxd or IMDb. Nothing already in WatchVerse is overwritten — your existing ratings and watched films are kept, and importing the same file again won\'t create duplicates.'**
+  /// **'Bring your history over from Letterboxd or IMDb. Nothing already in Reelog is overwritten — your existing ratings and watched films are kept, and importing the same file again won\'t create duplicates.'**
   String get importIntro;
 
   /// No description provided for @importLetterboxdHeading.
@@ -4629,7 +4629,7 @@ abstract class AppLocalizations {
   /// No description provided for @yirShareText.
   ///
   /// In en, this message translates to:
-  /// **'My {year} on WatchVerse'**
+  /// **'My {year} on Reelog'**
   String yirShareText(String year);
 
   /// No description provided for @yirShareFailed.

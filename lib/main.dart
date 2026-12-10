@@ -63,7 +63,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // WatchVerse is dark-only by design: poster art and backdrops carry the
+    // Reelog is dark-only by design: poster art and backdrops carry the
     // whole interface, and they read very differently against a light
     // background. `theme` is set to the dark ThemeData as well as `darkTheme`
     // so the platform's light mode can never pull a light palette through.
@@ -71,7 +71,7 @@ class MyApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       navigatorObservers: [FirebaseAnalyticsObserver(analytics: analytics)],
       debugShowCheckedModeBanner: false,
-      title: 'WatchVerse',
+      title: 'Reelog',
       theme: AppTheme.dark,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,

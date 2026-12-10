@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "WatchVerse",
+  "appTitle": "Reelog",
   "@appTitle": {
     "description": "App name shown on the login header"
   },
@@ -26,7 +26,7 @@
     }
   },
   "createAccountTitle": "Create account",
-  "createAccountSubtitle": "Join WatchVerse to start tracking",
+  "createAccountSubtitle": "Join Reelog to start tracking",
   "usernameHint": "Username",
   "usernameRequired": "Please enter a username",
   "confirmPasswordHint": "Confirm password",
@@ -441,7 +441,7 @@
   "homeLoadFailedTitle": "Couldn't load titles",
   "homeLoadFailedBody": "Check your connection and try again.",
   "homeRetryAction": "Try again",
-  "homeFindFriendsBannerTitle": "Find friends on WatchVerse",
+  "homeFindFriendsBannerTitle": "Find friends on Reelog",
   "homeFindFriendsBannerBody": "Follow people to see what they're watching.",
   "homeFindFriendsBannerAction": "Find",
   "asyncErrorMessage": "Something went wrong.\n{error}",
@@ -626,7 +626,7 @@
   },
   "socialFollowing": "Following",
   "socialFollow": "Follow",
-  "socialDefaultUserName": "WatchVerse user",
+  "socialDefaultUserName": "Reelog user",
   "commentWCommentsLabel": "Comments",
   "commentWSpoilersHint": "May contain spoilers",
   "commentWDelete": "Delete",
@@ -727,8 +727,8 @@
   "pubProfileWatchedMovies": "Watched Movies",
   "pubProfileShows": "Shows",
   "pubProfileLists": "Lists",
-  "pubProfileDefaultUserName": "WatchVerse user",
-  "pubProfileMemberLabel": "WatchVerse member",
+  "pubProfileDefaultUserName": "Reelog user",
+  "pubProfileMemberLabel": "Reelog member",
   "pubProfileFilms": "Films",
   "pubProfileFollowers": "Followers",
   "pubProfileFollowing": "Following",
@@ -770,7 +770,7 @@
       }
     }
   },
-  "homeAppTitle": "WatchVerse",
+  "homeAppTitle": "Reelog",
   "homeGuestLabel": "Browsing as guest",
   "homeMyLists": "My Lists",
   "homeFriendsActivity": "Friends' Activity",
@@ -1061,7 +1061,7 @@
     }
   },
   "blockedTitle": "Blocked Users",
-  "blockedDefaultUserName": "WatchVerse user",
+  "blockedDefaultUserName": "Reelog user",
   "blockedUnblockButton": "Unblock",
   "blockedEmptyTitle": "No blocked users",
   "blockedEmptySubtitle": "People you block will appear here.",
@@ -1130,9 +1130,9 @@
       }
     }
   },
-  "homeWatchVersePro": "WatchVerse Pro",
-  "proSheetTitle": "WatchVerse Pro",
-  "proSheetSubtitle": "Unlock the full WatchVerse experience",
+  "homeReelogPro": "Reelog Pro",
+  "proSheetTitle": "Reelog Pro",
+  "proSheetSubtitle": "Unlock the full Reelog experience",
   "proFeatureStats": "Advanced watch stats & charts",
   "proFeatureLists": "Unlimited custom lists",
   "proFeatureProfile": "Exclusive profile themes",
@@ -1156,17 +1156,17 @@
   "proRestoreFailure": "No previous purchase found for this Apple ID",
   "proPurchaseFailure": "Purchase failed — please try again",
   "proNotConfigured": "Pro isn't available yet — check back soon",
-  "proActiveBadge": "Your WatchVerse subscription is active",
+  "proActiveBadge": "Your Reelog subscription is active",
   "proSignInToContinue": "Sign In to Continue",
   "proSignInRequired": "Sign in or create an account first to subscribe.",
-  "proListLimitReached": "Free accounts get 3 custom lists — upgrade to WatchVerse Pro for unlimited lists.",
+  "proListLimitReached": "Free accounts get 3 custom lists — upgrade to Reelog Pro for unlimited lists.",
   "proUnlockStats": "Unlock with Pro",
   "proUnlockProfileTheme": "Patron theme",
   "proExporting": "Preparing your export…",
   "proExportAction": "Export my data (CSV)",
   "importDataAction": "Import from Letterboxd or IMDb",
   "importTitle": "Import data",
-  "importIntro": "Bring your history over from Letterboxd or IMDb. Nothing already in WatchVerse is overwritten — your existing ratings and watched films are kept, and importing the same file again won't create duplicates.",
+  "importIntro": "Bring your history over from Letterboxd or IMDb. Nothing already in Reelog is overwritten — your existing ratings and watched films are kept, and importing the same file again won't create duplicates.",
   "importLetterboxdHeading": "Letterboxd",
   "importLetterboxdSteps": "On letterboxd.com, go to Settings → Import & Export → Export Your Data. Pick the .zip you get as is — or just its watched, ratings, diary and watchlist CSV files.",
   "importImdbHeading": "IMDb",
@@ -1787,7 +1787,7 @@
     }
   },
   "yirShare": "Share",
-  "yirShareText": "My {year} on WatchVerse",
+  "yirShareText": "My {year} on Reelog",
   "@yirShareText": {
     "placeholders": {
       "year": {

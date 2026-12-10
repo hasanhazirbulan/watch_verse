@@ -838,7 +838,7 @@ Future<void> precacheForCapture(
 
 /// One recap card plus a share button. The card (not the button) sits in a
 /// [RepaintBoundary] so it can be rendered to a PNG and handed to the system
-/// share sheet; a small "WatchVerse · year" footer is drawn inside the card
+/// share sheet; a small "Reelog · year" footer is drawn inside the card
 /// so the image makes sense on its own.
 class _ShareableCard extends StatefulWidget {
   const _ShareableCard({
@@ -923,7 +923,7 @@ class _ShareableCardState extends State<_ShareableCard> {
       final file = XFile.fromData(
         data.buffer.asUint8List(),
         mimeType: 'image/png',
-        name: 'watchverse-${widget.year}-${widget.name}.png',
+        name: 'reelog-${widget.year}-${widget.name}.png',
       );
       await SharePlus.instance.share(
         ShareParams(
@@ -969,7 +969,7 @@ class _ShareableCardState extends State<_ShareableCard> {
                   widget.child,
                   const SizedBox(height: 14),
                   Text(
-                    'WatchVerse · ${widget.year}',
+                    'Reelog · ${widget.year}',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,

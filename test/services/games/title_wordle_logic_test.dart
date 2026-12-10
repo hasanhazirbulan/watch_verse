@@ -135,7 +135,7 @@ void main() {
       guesses: ['TOYSHORT', 'TOYSTORY'],
     );
     expect(text.split('\n'), [
-      'WatchVerse Title Wordle #7 🎬 2/6',
+      'Reelog Title Wordle #7 🎬 2/6',
       '🟩🟩🟩 🟩⬛🟩🟩🟨',
       '🟩🟩🟩 🟩🟩🟩🟩🟩',
     ]);
@@ -146,7 +146,7 @@ void main() {
       entry: entry,
       guesses: List.filled(6, 'AAAAAAAA'),
     );
-    expect(lost.split('\n').first, 'WatchVerse Title Wordle #7 📺 X/6');
+    expect(lost.split('\n').first, 'Reelog Title Wordle #7 📺 X/6');
   });
 
   group('bundled pools', () {

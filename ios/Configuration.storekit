@@ -16,11 +16,11 @@
       "localizations" : [
         {
           "description" : "",
-          "displayName" : "WatchVerse Pro",
+          "displayName" : "Reelog Pro",
           "locale" : "en_US"
         }
       ],
-      "name" : "WatchVerse Pro",
+      "name" : "Reelog Pro",
       "subscriptions" : [
         {
           "adHocOffers" : [],
@@ -39,7 +39,7 @@
           ],
           "productID" : "com.example.watchVerse.pro.monthly",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "WatchVerse Pro Monthly",
+          "referenceName" : "Reelog Pro Monthly",
           "subscriptionGroupID" : "09B0AE6C-90C0-40D9-BE61-1573C39A6245",
           "type" : "RecurringSubscription",
           "winbackOffers" : []
@@ -61,7 +61,7 @@
           ],
           "productID" : "com.example.watchVerse.pro.yearly",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "WatchVerse Pro Yearly",
+          "referenceName" : "Reelog Pro Yearly",
           "subscriptionGroupID" : "09B0AE6C-90C0-40D9-BE61-1573C39A6245",
           "type" : "RecurringSubscription",
           "winbackOffers" : []
@@ -83,7 +83,7 @@
           ],
           "productID" : "com.example.watchVerse.patron.monthly",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "WatchVerse Patron Monthly",
+          "referenceName" : "Reelog Patron Monthly",
           "subscriptionGroupID" : "09B0AE6C-90C0-40D9-BE61-1573C39A6245",
           "type" : "RecurringSubscription",
           "winbackOffers" : []
@@ -105,7 +105,7 @@
           ],
           "productID" : "com.example.watchVerse.patron.yearly",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "WatchVerse Patron Yearly",
+          "referenceName" : "Reelog Patron Yearly",
           "subscriptionGroupID" : "09B0AE6C-90C0-40D9-BE61-1573C39A6245",
           "type" : "RecurringSubscription",
           "winbackOffers" : []

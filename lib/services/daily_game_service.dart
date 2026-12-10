@@ -42,7 +42,7 @@ class DailyGamePlay {
   }
 }
 
-/// Picks WatchVerse's daily mystery movie and tracks the signed-in user's
+/// Picks Reelog's daily mystery movie and tracks the signed-in user's
 /// progress on it.
 ///
 /// **Deterministic, not server-scheduled** (see the project-wide "no Cloud

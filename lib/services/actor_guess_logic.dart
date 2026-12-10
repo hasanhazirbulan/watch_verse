@@ -339,7 +339,7 @@ bool isActorGuessCorrect({
 /// Spoiler-free share text: one square per guess, no names.
 ///
 /// ```
-/// WatchVerse · Who's the Actor? · 2026-10-14
+/// Reelog · Who's the Actor? · 2026-10-14
 /// 🟥🟥🟩 3/6
 /// ```
 String actorGuessShareText({
@@ -353,5 +353,5 @@ String actorGuessShareText({
   final score = won
       ? '$guessCount/$actorGuessMaxAttempts'
       : 'X/$actorGuessMaxAttempts';
-  return 'WatchVerse · $gameTitle · $dateKey\n$squares $score';
+  return 'Reelog · $gameTitle · $dateKey\n$squares $score';
 }

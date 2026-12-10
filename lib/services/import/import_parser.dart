@@ -26,7 +26,7 @@ ParsedImport parseImportFiles(List<ImportFile> files) =>
 /// Title,…,Title Type,…). Recognised by header, not filename — IMDb's own
 /// ratings file is also called `ratings.csv`.
 ///
-/// Rating conversion to WatchVerse's 0–5 half-star scale:
+/// Rating conversion to Reelog's 0–5 half-star scale:
 ///   * Letterboxd 0.5–5 (half steps) → unchanged (same scale).
 ///   * IMDb 1–10 (integers) → value / 2, so 10 → 5.0, 7 → 3.5, 1 → 0.5.
 ///     Every IMDb value lands exactly on a half star, so nothing is lost.
@@ -206,7 +206,7 @@ class LibraryImportParser {
     }
   }
 
-  /// Letterboxd ratings are 0.5–5 in half steps — already WatchVerse's
+  /// Letterboxd ratings are 0.5–5 in half steps — already Reelog's
   /// scale. Anything out of range or unparsable is treated as "no rating".
   static double? parseLetterboxdRating(String? raw) {
     final v = double.tryParse((raw ?? '').trim());
@@ -266,7 +266,7 @@ class LibraryImportParser {
     t.ratedOn = ImportedTitle.later(t.ratedOn, parseDate(r['Date Rated']));
   }
 
-  /// IMDb 1–10 → WatchVerse 0.5–5 (÷2). See class doc.
+  /// IMDb 1–10 → Reelog 0.5–5 (÷2). See class doc.
   static double? parseImdbRating(String? raw) {
     final v = double.tryParse((raw ?? '').trim());
     if (v == null || v < 1 || v > 10) return null;

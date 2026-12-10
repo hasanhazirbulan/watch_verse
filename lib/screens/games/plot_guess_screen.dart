@@ -643,7 +643,7 @@ class _PlotGuessScreenState extends State<PlotGuessScreen> {
       mediaType: _mode == PlotGameMode.tv ? MediaType.tv : MediaType.movie,
     );
     final share = plotGameShareText(
-      header: 'WatchVerse ${l10n.plotGameTitle} · ${_modeLabel(l10n, _mode)}',
+      header: 'Reelog ${l10n.plotGameTitle} · ${_modeLabel(l10n, _mode)}',
       dateKey: plotGameDateKey(_now),
       progress: progress,
     );

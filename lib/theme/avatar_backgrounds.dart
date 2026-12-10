@@ -38,7 +38,7 @@ const List<LinearGradient> avatarBackgroundsFree = [
       end: Alignment.bottomRight),
 ];
 
-/// WatchVerse Pro-exclusive presets — locked in the picker for free accounts.
+/// Reelog Pro-exclusive presets — locked in the picker for free accounts.
 const List<LinearGradient> avatarBackgroundsPro = [
   LinearGradient(
       colors: [Color(0xFFFF0080), Color(0xFF7928CA)],
@@ -76,5 +76,5 @@ const List<LinearGradient> avatarBackgrounds = [
 LinearGradient avatarBackgroundFor(int index) =>
     avatarBackgrounds[index.clamp(0, avatarBackgrounds.length - 1)];
 
-/// Whether preset [index] is one of the WatchVerse Pro-exclusive gradients.
+/// Whether preset [index] is one of the Reelog Pro-exclusive gradients.
 bool isProBackground(int index) => index >= avatarBackgroundsFree.length;

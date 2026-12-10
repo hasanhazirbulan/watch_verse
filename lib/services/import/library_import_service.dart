@@ -20,7 +20,7 @@ class ImportCancelToken {
 }
 
 /// Writes a [ParsedImport] (Letterboxd/IMDb history) into the signed-in
-/// user's library, so switching to WatchVerse doesn't mean starting over.
+/// user's library, so switching to Reelog doesn't mean starting over.
 ///
 /// Where things land — the same docs, fields and shapes as the in-app write
 /// paths ([MovieService.metaFor] / [TvTrackingService.metadataFor]), so the
@@ -301,7 +301,7 @@ class LibraryImportService {
 
     // Diary: one entry per dated watch, skipping dates that already have
     // that many entries for this film (covers both re-imports and watches
-    // the user already logged by hand in WatchVerse).
+    // the user already logged by hand in Reelog).
     final perDay = <String, int>{};
     final entries = [...t.diary]
       ..sort((a, b) => a.watchedOn.compareTo(b.watchedOn));

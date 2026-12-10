@@ -108,7 +108,7 @@ String buildDailyGameShareText({
 }) {
   final score = won ? '${rows.length}' : 'X';
   final buffer = StringBuffer()
-    ..writeln('WatchVerse $gameTitle · $dateLabel · $score/$dailyGameMaxGuesses');
+    ..writeln('Reelog $gameTitle · $dateLabel · $score/$dailyGameMaxGuesses');
   for (final clues in rows) {
     buffer.writeln(clues.map((c) => switch (c.match) {
           ClueMatch.exact => '🟩',

@@ -8,7 +8,7 @@ import 'package:watch_verse/services/pro_service.dart';
 import 'package:watch_verse/theme/app_theme.dart';
 import 'package:watch_verse/services/app_firebase.dart';
 
-/// WatchVerse Pro upsell sheet — shown at every gate (list limit, advanced
+/// Reelog Pro upsell sheet — shown at every gate (list limit, advanced
 /// stats; Patron profile themes) and from the Home
 /// drawer. Matches the app's existing modal-sheet convention (see
 /// `showQuickAddSheet` in `lib/widgets/quick_add_sheet.dart`): rounded top

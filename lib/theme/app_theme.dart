@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Central color palette for WatchVerse, as a [ThemeExtension] so it can vary
+/// Central color palette for Reelog, as a [ThemeExtension] so it can vary
 /// between [AppColors.dark] and [AppColors.light] and update live when the
 /// user switches theme. Access via `context.colors` (see [AppColorsX]) rather
 /// than as static constants, since the values are no longer compile-time

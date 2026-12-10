@@ -293,7 +293,7 @@ Future<void> _seedShows(String uid, DateTime now) async {
 /// and no notification-permission prompt over the screenshots.
 Widget _app() => MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'WatchVerse',
+      title: 'Reelog',
       theme: AppTheme.dark,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,

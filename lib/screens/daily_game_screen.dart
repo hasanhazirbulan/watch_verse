@@ -33,7 +33,7 @@ Stream<String?> dailyGameTodayStatus(AppLocalizations l10n) {
   }).handleError((Object e) => debugPrint('DailyGame: status failed: $e'));
 }
 
-/// WatchVerse's daily "guess the movie" game (spotle.movie-style): 10
+/// Reelog's daily "guess the movie" game (spotle.movie-style): 10
 /// guesses, 8 clue tiles per guess, two hints that unlock after guess 5 and
 /// 8. Free for everyone signed in. See `DailyGameService` for how the
 /// mystery movie is picked and how progress is stored, and

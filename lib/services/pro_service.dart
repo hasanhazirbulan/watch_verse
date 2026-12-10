@@ -27,7 +27,7 @@ const _legacyProActivePrefsKey = 'watchverse_pro_active';
 // `patron: true` badge on users/{uid} still needs clearing at next sign-in.
 const _patronBadgeClearPendingKey = 'watchverse_patron_badge_clear_pending';
 
-/// WatchVerse's two-tier subscription: **Pro** (unlimited lists, advanced
+/// Reelog's two-tier subscription: **Pro** (unlimited lists, advanced
 /// stats, the daily game — the functional tier) and **Patron** (everything
 /// in Pro, plus profile themes, a Patron badge, and early access — the
 /// status/cosmetic tier), mirroring Letterboxd's Pro/Patron ladder. Both

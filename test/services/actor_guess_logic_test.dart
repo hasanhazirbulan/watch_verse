@@ -126,7 +126,7 @@ void main() {
         guessCount: 3,
         won: true,
       );
-      expect(text, "WatchVerse · Who's the Actor? · 2026-10-14\n🟥🟥🟩 3/6");
+      expect(text, "Reelog · Who's the Actor? · 2026-10-14\n🟥🟥🟩 3/6");
     });
 
     test('loss is X/6', () {

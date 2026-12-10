@@ -16,7 +16,7 @@ class ImportFile {
 
 enum ImportSource { letterboxd, imdb }
 
-/// What a title should become in WatchVerse. Letterboxd only exports films;
+/// What a title should become in Reelog. Letterboxd only exports films;
 /// IMDb's `Title Type` column decides (series → tracked show).
 enum ImportKind { movie, tv }
 
@@ -61,7 +61,7 @@ class ImportedTitle {
   /// only a fallback for the watch date.
   DateTime? ratedOn;
 
-  /// Already converted to WatchVerse's 0.5–5 half-star scale.
+  /// Already converted to Reelog's 0.5–5 half-star scale.
   double? rating;
   bool watchlist = false;
   final List<ImportedDiaryEntry> diary = [];

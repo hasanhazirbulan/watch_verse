@@ -182,7 +182,7 @@ void main() {
           rows: rows,
           won: true);
       final lines = text.split('\n');
-      expect(lines.first, 'WatchVerse Daily Movie Game · 2026-10-14 · 2/10');
+      expect(lines.first, 'Reelog Daily Movie Game · 2026-10-14 · 2/10');
       expect(lines, hasLength(3));
       expect(lines.last, '🟩' * 8);
       expect(text, isNot(contains('M1')));
@@ -191,7 +191,7 @@ void main() {
     test('loss scores X', () {
       final text = buildDailyGameShareText(
           gameTitle: 'G', dateLabel: 'd', rows: const [], won: false);
-      expect(text, 'WatchVerse G · d · X/10');
+      expect(text, 'Reelog G · d · X/10');
     });
   });
 

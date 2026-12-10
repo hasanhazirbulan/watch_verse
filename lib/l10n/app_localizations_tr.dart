@@ -9,7 +9,7 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'WatchVerse';
+  String get appTitle => 'Reelog';
 
   @override
   String get loginSubtitle => 'Sevdiğin film ve dizileri takip et';
@@ -59,8 +59,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get createAccountTitle => 'Hesap oluştur';
 
   @override
-  String get createAccountSubtitle =>
-      'Takibe başlamak için WatchVerse\'e katıl';
+  String get createAccountSubtitle => 'Takibe başlamak için Reelog\'a katıl';
 
   @override
   String get usernameHint => 'Kullanıcı adı';
@@ -561,7 +560,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeRetryAction => 'Tekrar dene';
 
   @override
-  String get homeFindFriendsBannerTitle => 'WatchVerse\'de arkadaş bul';
+  String get homeFindFriendsBannerTitle => 'Reelog\'da arkadaş bul';
 
   @override
   String get homeFindFriendsBannerBody => 'Takip et, ne izlediklerini gör.';
@@ -877,7 +876,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get socialFollow => 'Takip Et';
 
   @override
-  String get socialDefaultUserName => 'WatchVerse kullanıcısı';
+  String get socialDefaultUserName => 'Reelog kullanıcısı';
 
   @override
   String get commentWCommentsLabel => 'Yorumlar';
@@ -1022,10 +1021,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pubProfileLists => 'Listeler';
 
   @override
-  String get pubProfileDefaultUserName => 'WatchVerse kullanıcısı';
+  String get pubProfileDefaultUserName => 'Reelog kullanıcısı';
 
   @override
-  String get pubProfileMemberLabel => 'WatchVerse üyesi';
+  String get pubProfileMemberLabel => 'Reelog üyesi';
 
   @override
   String get pubProfileFilms => 'Filmler';
@@ -1095,7 +1094,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get homeAppTitle => 'WatchVerse';
+  String get homeAppTitle => 'Reelog';
 
   @override
   String get homeGuestLabel => 'Misafir olarak geziniyor';
@@ -1543,7 +1542,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get blockedTitle => 'Engellenen Kullanıcılar';
 
   @override
-  String get blockedDefaultUserName => 'WatchVerse kullanıcısı';
+  String get blockedDefaultUserName => 'Reelog kullanıcısı';
 
   @override
   String get blockedUnblockButton => 'Engeli kaldır';
@@ -1651,14 +1650,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get homeWatchVersePro => 'WatchVerse Pro';
+  String get homeReelogPro => 'Reelog Pro';
 
   @override
-  String get proSheetTitle => 'WatchVerse Pro';
+  String get proSheetTitle => 'Reelog Pro';
 
   @override
-  String get proSheetSubtitle =>
-      'WatchVerse\'in tüm özelliklerinin kilidini aç';
+  String get proSheetSubtitle => 'Reelog\'un tüm özelliklerinin kilidini aç';
 
   @override
   String get proFeatureStats => 'Gelişmiş izleme istatistikleri ve grafikler';
@@ -1714,7 +1712,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Pro henüz kullanıma açık değil — daha sonra tekrar bak';
 
   @override
-  String get proActiveBadge => 'WatchVerse aboneliğin aktif';
+  String get proActiveBadge => 'Reelog aboneliğin aktif';
 
   @override
   String get proSignInToContinue => 'Devam Etmek İçin Giriş Yap';
@@ -1725,7 +1723,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get proListLimitReached =>
-      'Ücretsiz hesaplar 3 özel liste ile sınırlıdır — sınırsız liste için WatchVerse Pro\'ya geç.';
+      'Ücretsiz hesaplar 3 özel liste ile sınırlıdır — sınırsız liste için Reelog Pro\'ya geç.';
 
   @override
   String get proUnlockStats => 'Pro ile kilidi aç';
@@ -1747,7 +1745,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get importIntro =>
-      'Geçmişini Letterboxd veya IMDb\'den getir. WatchVerse\'teki hiçbir şeyin üzerine yazılmaz — mevcut puanların ve izlediğin filmler korunur, aynı dosyayı tekrar içe aktarmak kopya oluşturmaz.';
+      'Geçmişini Letterboxd veya IMDb\'den getir. Reelog\'daki hiçbir şeyin üzerine yazılmaz — mevcut puanların ve izlediğin filmler korunur, aynı dosyayı tekrar içe aktarmak kopya oluşturmaz.';
 
   @override
   String get importLetterboxdHeading => 'Letterboxd';
@@ -2670,7 +2668,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String yirShareText(String year) {
-    return 'My $year on WatchVerse';
+    return 'My $year on Reelog';
   }
 
   @override

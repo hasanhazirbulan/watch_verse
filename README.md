@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src=".github/readme/icon.png" width="120" alt="WatchVerse app icon" />
+<img src=".github/readme/icon.png" width="120" alt="Reelog app icon" />
 
-# WatchVerse
+# Reelog
+
+*Formerly WatchVerse — renamed in December 2026. Bundle ID, Firebase project (`watchvers`) and this repo keep the old name.*
 
 **A movie & TV tracker built around the questions you actually ask on the couch.**<br/>
 *What fits in the time we have? What do we both want to see? What happened last episode?*
@@ -24,7 +26,7 @@
 
 ## What makes it different
 
-Most trackers are a watchlist plus a log. WatchVerse uses that data to help you decide what to watch.
+Most trackers are a watchlist plus a log. Reelog uses that data to help you decide what to watch.
 
 | | |
 |---|---|
@@ -36,7 +38,7 @@ Most trackers are a watchlist plus a log. WatchVerse uses that data to help you 
 
 ### Made for every screen
 
-WatchVerse is built with the iOS 27.1 SDK and uses the full display on **iPhone Duo**, both folded and unfolded, as well as on iPad and in landscape. Grids gain columns, lists split into 2–3 columns and reading screens stay at a comfortable width. On regular iPhones the layout is unchanged (checked pixel for pixel against the previous version), and 180 layout tests cover five window sizes.
+Reelog is built with the iOS 27.1 SDK and uses the full display on **iPhone Duo**, both folded and unfolded, as well as on iPad and in landscape. Grids gain columns, lists split into 2–3 columns and reading screens stay at a comfortable width. On regular iPhones the layout is unchanged (checked pixel for pixel against the previous version), and 180 layout tests cover five window sizes.
 
 <p align="center">
   <img src=".github/readme/duo_outer.jpg" height="360" alt="iPhone Duo outer display" />
@@ -54,7 +56,7 @@ WatchVerse is built with the iOS 27.1 SDK and uses the full display on **iPhone 
 - **Stats**: time watched, movies vs. shows, genre and weekday charts
 - **Import & export**: Letterboxd (zip/CSV) and IMDb (CSV) import; free CSV export of everything
 - **Push notifications**: episodes airing, watchlist releases, a friend-activity digest and shared-watch matches
-- **WatchVerse Pro / Patron**: optional StoreKit 2 subscriptions (unlimited lists, advanced stats; Patron adds profile themes and a badge). Entitlements are re-checked against the transaction history, so expired or refunded plans are removed
+- **Reelog Pro / Patron**: optional StoreKit 2 subscriptions (unlimited lists, advanced stats; Patron adds profile themes and a badge). Entitlements are re-checked against the transaction history, so expired or refunded plans are removed
 - **Privacy**: account deletion in the app, guest mode, and a [privacy policy](https://watchvers.web.app/privacy-policy.html) that's kept in sync with what the code actually stores
 
 ## Architecture

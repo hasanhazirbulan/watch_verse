@@ -157,7 +157,7 @@ class ListService {
 
   // ----------------------------------------------------------------- writes --
 
-  /// Custom lists a free (non-Pro) account can have at once. WatchVerse Pro
+  /// Custom lists a free (non-Pro) account can have at once. Reelog Pro
   /// removes this cap entirely.
   static const freeListLimit = 3;
 

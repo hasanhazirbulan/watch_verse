@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<List<Genre>> _loadGenres(MediaType type) =>
       _api.getGenres(type).catchError((Object e) {
-        debugPrint('WatchVerse: genre fetch failed → $e');
+        debugPrint('Reelog: genre fetch failed → $e');
         if (type == MediaType.movie) {
           _movieGenresFailed = true;
         } else {
@@ -159,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // it also stops them reaching the console as unhandled errors — and a
         // missing API key then looks exactly like a flaky network. Log it so
         // the cause stays visible.
-        debugPrint('WatchVerse: home fetch failed → $e');
+        debugPrint('Reelog: home fetch failed → $e');
         failure ??= e;
       }
     }));
@@ -204,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            _drawerItem(Icons.workspace_premium_rounded, l10n.homeWatchVersePro,
+            _drawerItem(Icons.workspace_premium_rounded, l10n.homeReelogPro,
                 () {
               _scaffoldKey.currentState?.closeDrawer();
               // Pro subscribers still get the sheet so they can move up to

@@ -4,7 +4,7 @@ import 'dart:convert';
 /// [ProService], kept separate so it's unit-testable without StoreKit.
 
 /// App Store Connect subscription product IDs (Subscription Group
-/// "WatchVerse Pro", two tiers). Must match exactly what's entered in App
+/// "Reelog Pro", two tiers). Must match exactly what's entered in App
 /// Store Connect → Monetization → Subscriptions.
 const proMonthlyProductId = 'com.example.watchVerse.pro.monthly';
 const proYearlyProductId = 'com.example.watchVerse.pro.yearly';
@@ -17,7 +17,7 @@ const proProductIds = {
   patronYearlyProductId,
 };
 
-/// WatchVerse's two-tier subscription: **Pro** (unlimited lists, advanced
+/// Reelog's two-tier subscription: **Pro** (unlimited lists, advanced
 /// stats, the daily game — the functional tier) and **Patron** (everything
 /// in Pro, plus profile themes, a Patron badge, and early access — the
 /// status/cosmetic tier).

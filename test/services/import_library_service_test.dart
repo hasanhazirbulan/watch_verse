@@ -278,9 +278,9 @@ void main() {
       expect(after.docs, hasLength(before.docs.length));
     });
 
-    test('never overwrites newer WatchVerse data', () async {
+    test('never overwrites newer Reelog data', () async {
       seedLetterboxd();
-      // Already rated + watched in WatchVerse, with a hand-logged diary
+      // Already rated + watched in Reelog, with a hand-logged diary
       // entry on one of the imported dates.
       await userRef().collection('movies').doc('949').set({
         'id': 949,

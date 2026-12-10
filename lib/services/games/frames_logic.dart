@@ -118,7 +118,7 @@ List<String> pickFrameStills(List<dynamic> backdrops) {
       .toList();
 }
 
-/// Spoiler-free share text, e.g. `WatchVerse Frames #12 🎬\n🟥⬜🟩⬛⬛⬛`
+/// Spoiler-free share text, e.g. `Reelog Frames #12 🎬\n🟥⬜🟩⬛⬛⬛`
 /// (🟥 wrong, ⬜ skipped, 🟩 correct, ⬛ unused).
 String framesShareText({
   required int puzzleNumber,
@@ -135,5 +135,5 @@ String framesShareText({
       row.write(g.isSkip ? '⬜' : (g.id == state.answerId ? '🟩' : '🟥'));
     }
   }
-  return 'WatchVerse Frames #$puzzleNumber $emoji\n$row';
+  return 'Reelog Frames #$puzzleNumber $emoji\n$row';
 }

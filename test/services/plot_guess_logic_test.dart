@@ -357,7 +357,7 @@ void main() {
   group('plotGameShareText', () {
     test('win: one square per attempt, padded, no title', () {
       final text = plotGameShareText(
-        header: 'WatchVerse Plot · Movie',
+        header: 'Reelog Plot · Movie',
         dateKey: '2026-10-14',
         progress: plotGameProgress(const [
           PlotAttempt(id: 1, title: 'Secret A'),
@@ -365,7 +365,7 @@ void main() {
           PlotAttempt(id: 42, title: 'Mystery'),
         ], 42),
       );
-      expect(text, 'WatchVerse Plot · Movie · 2026-10-14\n🟥⬛🟩⬜⬜⬜ 3/6');
+      expect(text, 'Reelog Plot · Movie · 2026-10-14\n🟥⬛🟩⬜⬜⬜ 3/6');
       expect(text, isNot(contains('Mystery')));
       expect(text, isNot(contains('Secret')));
     });

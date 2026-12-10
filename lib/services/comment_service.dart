@@ -41,7 +41,7 @@ class Comment {
     return Comment(
       id: doc.id,
       uid: (d['uid'] ?? '') as String,
-      name: (d['name'] ?? 'WatchVerse user') as String,
+      name: (d['name'] ?? 'Reelog user') as String,
       photoURL: d['photoURL'] as String?,
       text: (d['text'] ?? '') as String,
       imageUrl: d['imageUrl'] as String?,
@@ -95,10 +95,10 @@ class CommentService {
     if (user == null) return;
     if (text.trim().isEmpty && (imageUrl == null || imageUrl.isEmpty)) return;
 
-    // Prefer the user's WatchVerse profile name/photo over the raw auth record.
+    // Prefer the user's Reelog profile name/photo over the raw auth record.
     // Never fall back to the email: comments are public.
     final authName = user.displayName?.trim() ?? '';
-    String name = authName.isNotEmpty ? authName : 'WatchVerse user';
+    String name = authName.isNotEmpty ? authName : 'Reelog user';
     String? photo = user.photoURL;
     try {
       final prof = await _db.collection('users').doc(user.uid).get();

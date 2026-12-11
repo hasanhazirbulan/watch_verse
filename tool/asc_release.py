@@ -22,7 +22,10 @@ What it does, in order:
 3. Attaches the processed build with that build number.
 4. Replaces the screenshot sets with build/screenshots/* (made by
    tool/app_store_screenshots.sh), one set per entry in SETS.
-5. With --submit, submits the version for review.
+5. With --submit, submits the version for review. First-time
+   subscriptions can't be attached through the API: the first run leaves a
+   draft submission and stops; select the subscriptions on the version page
+   in App Store Connect, then rerun with --submit.
 
 Key: App Store Connect API key ASC_KEY_ID (default MG839P5X8H) at
 ~/.appstoreconnect/private_keys/AuthKey_<id>.p8, issuer from ASC_ISSUER_ID.
@@ -113,7 +116,10 @@ REVIEW_NOTES = (
     'subscription names, description, legal pages). It has no association '
     'with "ViewVerse" or any other app. The subscription group is now '
     '"Reelog Pro". The only leftover is the demo account email, which '
-    "contains the old name (it is only a login).\n\n"
+    "contains the old name (it is only a login). The sandbox purchase sheet "
+    "may still show the old name \"WatchVerse\" because the renamed app name "
+    "and subscription group are pending this review; all App Store Connect "
+    "metadata says Reelog.\n\n"
     'The app also supports "Continue as guest" from the login screen for '
     'browsing without an account; full social/profile features require '
     'sign-in with the credentials above.')
@@ -308,25 +314,48 @@ def submit(version_id):
             'attributes': {'submitted': True}}})
         print(f'resubmitted {old["id"]} for review')
         return
+    # Reuse a draft (READY_FOR_REVIEW) left by an earlier run, else open one.
+    drafts = call('GET', f'/v1/reviewSubmissions?filter[app]={APP_ID}'
+                  '&filter[state]=READY_FOR_REVIEW')['data']
+    if drafts:
+        draft = drafts[0]
+        print(f'reusing draft submission {draft["id"]}')
+    else:
+        draft = call('POST', '/v1/reviewSubmissions', {'data': {
+            'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': APP_ID}}}}})['data']
+        print(f'created draft submission {draft["id"]}')
+    items = call('GET', f'/v1/reviewSubmissions/{draft["id"]}/items')['data']
+    if not items:
+        call('POST', '/v1/reviewSubmissionItems', {'data': {
+            'type': 'reviewSubmissionItems',
+            'relationships': {
+                'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': draft['id']}},
+                'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version_id}}}}})
+        items = [None]
+        print('version added to draft')
     # Subscriptions never approved yet must ride along with the version.
+    # The API can't attach first-time ones (2026-12: subscriptionSubmissions
+    # answers 409 "has no pending version for submission", and
+    # reviewSubmissionItems has no subscription relationship), so they're
+    # added by hand on the version page in App Store Connect, into this
+    # draft. Their state stays READY_TO_SUBMIT until the draft is submitted,
+    # so the draft's item count is the only sign they're in: one item for
+    # the version plus at least one per pending subscription.
+    pending = []
     for group in call('GET', f'/v1/apps/{APP_ID}/subscriptionGroups')['data']:
         for sub in call('GET', f'/v1/subscriptionGroups/{group["id"]}/subscriptions')['data']:
             if sub['attributes']['state'] == 'READY_TO_SUBMIT':
-                call('POST', '/v1/subscriptionSubmissions', {'data': {
-                    'type': 'subscriptionSubmissions',
-                    'relationships': {'subscription': {
-                        'data': {'type': 'subscriptions', 'id': sub['id']}}}}})
-                print(f'subscription {sub["attributes"]["productId"]}: added for review')
-    sub = call('POST', '/v1/reviewSubmissions', {'data': {
-        'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
-        'relationships': {'app': {'data': {'type': 'apps', 'id': APP_ID}}}}})['data']
-    call('POST', '/v1/reviewSubmissionItems', {'data': {
-        'type': 'reviewSubmissionItems',
-        'relationships': {
-            'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sub['id']}},
-            'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': version_id}}}}})
-    call('PATCH', f'/v1/reviewSubmissions/{sub["id"]}', {'data': {
-        'type': 'reviewSubmissions', 'id': sub['id'],
+                pending.append(sub['attributes']['productId'])
+    if pending and len(items) < 1 + len(pending):
+        sys.exit(
+            f'NOT submitted: draft {draft["id"]} holds {len(items)} item(s), but '
+            f'{len(pending)} subscription(s) still need first review: '
+            f'{", ".join(pending)}.\nIn App Store Connect open the version page > '
+            '"In-App Purchases and Subscriptions", select them (they join this '
+            'draft), then rerun with --submit.')
+    call('PATCH', f'/v1/reviewSubmissions/{draft["id"]}', {'data': {
+        'type': 'reviewSubmissions', 'id': draft['id'],
         'attributes': {'submitted': True}}})
     print('submitted for review')
 

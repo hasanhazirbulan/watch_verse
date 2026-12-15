@@ -59,16 +59,19 @@ function isoDateOffset(days) {
   return d.toISOString().slice(0, 10);
 }
 
-/** The show's next air date from TMDB ('' when none is scheduled), or null
+/** The show's next and last air dates from TMDB ('' when none), or null
  *  when TMDB couldn't be reached — null leaves the stored date untouched. */
-async function fetchNextAirDate(showId, apiKey) {
+async function fetchAirDates(showId, apiKey) {
   try {
     const res = await fetch(
       `https://api.themoviedb.org/3/tv/${showId}?api_key=${encodeURIComponent(apiKey)}`
     );
     if (!res.ok) return null;
     const body = await res.json();
-    return body.next_episode_to_air?.air_date || '';
+    return {
+      next: body.next_episode_to_air?.air_date || '',
+      last: body.last_episode_to_air?.air_date || '',
+    };
   } catch (_) {
     return null;
   }
@@ -80,10 +83,11 @@ async function fetchNextAirDate(showId, apiKey) {
  *  `== tomorrow` query matched nothing — every episode-tomorrow/-today run
  *  logged "0 show(s)" for weeks. One TMDB call per distinct show. */
 async function refreshAirDates() {
+  const lastAirDates = new Map();
   const apiKey = process.env.TMDB_API_KEY;
   if (!apiKey) {
     console.warn('TMDB_API_KEY not set: air dates not refreshed, reminders may miss shows.');
-    return;
+    return { lastAirDates, docsByShow: new Map() };
   }
   const snap = await db.collectionGroup('shows').get();
   const docsByShow = new Map();
@@ -101,13 +105,14 @@ async function refreshAirDates() {
   let pending = 0;
   for (let i = 0; i < ids.length; i += 8) {
     const chunk = ids.slice(i, i + 8);
-    const dates = await Promise.all(chunk.map((id) => fetchNextAirDate(id, apiKey)));
+    const results = await Promise.all(chunk.map((id) => fetchAirDates(id, apiKey)));
     chunk.forEach((id, j) => {
-      const date = dates[j];
-      if (date === null) {
+      if (results[j] === null) {
         failed++;
         return;
       }
+      const date = results[j].next;
+      lastAirDates.set(id, results[j].last);
       for (const doc of docsByShow.get(id)) {
         if ((doc.data().nextEpisodeAirDate || '') === date) continue;
         batch.update(doc.ref, { nextEpisodeAirDate: date });
@@ -125,15 +130,29 @@ async function refreshAirDates() {
   console.log(
     `[air-dates] ${ids.length} show(s) checked, ${updated} doc(s) updated, ${failed} TMDB failure(s)`
   );
+  return { lastAirDates, docsByShow };
 }
 
 async function notifyEpisodes({ prefField, dayOffset, type, title, bodyFor }) {
-  await refreshAirDates();
+  const { lastAirDates, docsByShow } = await refreshAirDates();
   const date = isoDateOffset(dayOffset);
   const snap = await db.collectionGroup('shows').where('nextEpisodeAirDate', '==', date).get();
-  console.log(`[${type}] ${snap.size} show(s) airing ${date}`);
+  const showDocs = new Map(snap.docs.map((d) => [d.ref.path, d]));
 
-  for (const showDoc of snap.docs) {
+  // On the air day TMDB often already rolls `next_episode_to_air` over to
+  // the following week's episode, so the refresh above moves the stored
+  // date past today and the query misses the episode that actually just
+  // dropped. For the "today" reminder, also match shows whose
+  // `last_episode_to_air` is today.
+  if (dayOffset === 0) {
+    for (const [id, last] of lastAirDates) {
+      if (last !== date) continue;
+      for (const d of docsByShow.get(id) || []) showDocs.set(d.ref.path, d);
+    }
+  }
+  console.log(`[${type}] ${showDocs.size} show doc(s) airing ${date}`);
+
+  for (const showDoc of showDocs.values()) {
     const uid = showDoc.ref.parent.parent?.id;
     if (!uid) continue;
     const userSnap = await db.collection('users').doc(uid).get();

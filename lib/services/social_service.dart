@@ -8,16 +8,17 @@ import 'package:watch_verse/services/app_firebase.dart';
 /// (`followers` / `following`), matching the project's security rules.
 class SocialService {
   SocialService._({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _db = firestore ?? AppFirebase.firestore,
-        _auth = auth ?? AppFirebase.auth;
+    : _db = firestore ?? AppFirebase.firestore,
+      _auth = auth ?? AppFirebase.auth;
   static final SocialService instance = SocialService._();
 
   /// Test-only factory: inject a fake Firestore/Auth instead of touching
   /// real backends.
   @visibleForTesting
-  factory SocialService.test(
-          {required FirebaseFirestore firestore, required FirebaseAuth auth}) =>
-      SocialService._(firestore: firestore, auth: auth);
+  factory SocialService.test({
+    required FirebaseFirestore firestore,
+    required FirebaseAuth auth,
+  }) => SocialService._(firestore: firestore, auth: auth);
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
@@ -40,9 +41,9 @@ class SocialService {
   }
 
   Stream<bool> isFollowingStream(String targetUid) => myStream().map((d) {
-        final list = (d?['following'] as List?) ?? const [];
-        return list.contains(targetUid);
-      });
+    final list = (d?['following'] as List?) ?? const [];
+    return list.contains(targetUid);
+  });
 
   /// Prefix search on the `name` field (case-sensitive; good enough for MVP).
   Future<List<Map<String, dynamic>>> searchUsers(String query) async {
@@ -64,15 +65,45 @@ class SocialService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> usersByIds(List<String> ids) async {
+  /// [onMissing] receives the ids whose user doc was read successfully but
+  /// doesn't exist (deleted accounts) — not ids that failed to load.
+  Future<List<Map<String, dynamic>>> usersByIds(
+    List<String> ids, {
+    void Function(List<String> missing)? onMissing,
+  }) async {
     final out = <Map<String, dynamic>>[];
+    final missing = <String>[];
     for (final id in ids.take(50)) {
       try {
         final s = await _users.doc(id).get();
-        if (s.exists) out.add({...s.data()!, 'uid': id});
-      } catch (_) {/* skip */}
+        if (s.exists) {
+          out.add({...s.data()!, 'uid': id});
+        } else {
+          missing.add(id);
+        }
+      } catch (_) {
+        /* skip */
+      }
     }
+    if (missing.isNotEmpty) onMissing?.call(missing);
     return out;
+  }
+
+  /// Removes deleted accounts from my own `followers`/`following`. A user
+  /// deleting their account can't clear themselves out of other people's
+  /// `following` (the rules only allow cross-user writes to `followers`), so
+  /// the stale uid kept the count at e.g. 1 while the list showed no one.
+  Future<void> pruneMissingFromMine(List<String> missing) async {
+    final me = uid;
+    if (me == null || missing.isEmpty) return;
+    try {
+      await _users.doc(me).update({
+        'following': FieldValue.arrayRemove(missing),
+        'followers': FieldValue.arrayRemove(missing),
+      });
+    } catch (_) {
+      /* best effort */
+    }
   }
 
   /// [limit] defaults to 30 for callers showing one user's whole rail (e.g.
@@ -81,8 +112,10 @@ class SocialService {
   /// discarded after merging anyway — safe to lower only because of the
   /// `orderBy` here, which guarantees a small limit still returns the
   /// genuinely most-recent watches rather than an arbitrary 30.
-  Future<List<Map<String, dynamic>>> userWatchedMovies(String userId,
-      {int limit = 30}) async {
+  Future<List<Map<String, dynamic>>> userWatchedMovies(
+    String userId, {
+    int limit = 30,
+  }) async {
     try {
       final s = await _users
           .doc(userId)
@@ -112,8 +145,10 @@ class SocialService {
   }
 
   /// See [userWatchedMovies] re: [limit] and why a small one is safe here.
-  Future<List<Map<String, dynamic>>> userShows(String userId,
-      {int limit = 30}) async {
+  Future<List<Map<String, dynamic>>> userShows(
+    String userId, {
+    int limit = 30,
+  }) async {
     try {
       final s = await _users
           .doc(userId)
@@ -135,11 +170,13 @@ class SocialService {
   /// content query that still has to happen separately. `whereIn` tops out
   /// at 30, well above the 20-friend cap these callers already use.
   Future<Map<String, Map<String, dynamic>>> _profilesByUid(
-      List<String> uids) async {
+    List<String> uids,
+  ) async {
     if (uids.isEmpty) return {};
     try {
-      final snap =
-          await _users.where(FieldPath.documentId, whereIn: uids).get();
+      final snap = await _users
+          .where(FieldPath.documentId, whereIn: uids)
+          .get();
       return {for (final d in snap.docs) d.id: d.data()};
     } catch (_) {
       return {};
@@ -148,32 +185,37 @@ class SocialService {
 
   /// Merged, newest-first activity from the people [followingUids] follows.
   Future<List<Map<String, dynamic>>> friendsActivity(
-      List<String> followingUids) async {
+    List<String> followingUids,
+  ) async {
     if (followingUids.isEmpty) return [];
     final uids = followingUids.take(20).toList();
     final profiles = await _profilesByUid(uids);
-    final lists = await Future.wait(uids.map((u) async {
-      try {
-        final name = (profiles[u]?['name'] ?? '') as String;
-        final photo = (profiles[u]?['photoURL'] ?? '') as String;
-        final act = await _users
-            .doc(u)
-            .collection('activity')
-            .orderBy('at', descending: true)
-            .limit(8)
-            .get();
-        return act.docs
-            .map((d) => {
+    final lists = await Future.wait(
+      uids.map((u) async {
+        try {
+          final name = (profiles[u]?['name'] ?? '') as String;
+          final photo = (profiles[u]?['photoURL'] ?? '') as String;
+          final act = await _users
+              .doc(u)
+              .collection('activity')
+              .orderBy('at', descending: true)
+              .limit(8)
+              .get();
+          return act.docs
+              .map(
+                (d) => {
                   ...d.data(),
                   'actorName': name,
                   'actorPhoto': photo,
                   'actorUid': u,
-                })
-            .toList();
-      } catch (_) {
-        return <Map<String, dynamic>>[];
-      }
-    }));
+                },
+              )
+              .toList();
+        } catch (_) {
+          return <Map<String, dynamic>>[];
+        }
+      }),
+    );
     final all = lists.expand((e) => e).toList();
     all.sort((a, b) {
       final ta = a['at'];
@@ -190,26 +232,37 @@ class SocialService {
   /// movie docs (via [userWatchedMovies]) instead of the activity feed, so
   /// `rating` is guaranteed present when the friend rated it.
   Future<List<Map<String, dynamic>>> friendsWatchedMovies(
-      List<String> followingUids, {int limit = 20}) async {
+    List<String> followingUids, {
+    int limit = 20,
+  }) async {
     if (followingUids.isEmpty) return [];
     final uids = followingUids.take(20).toList();
     final profiles = await _profilesByUid(uids);
-    final lists = await Future.wait(uids.map((u) async {
-      try {
-        final name = (profiles[u]?['name'] ?? '') as String;
-        final photo = (profiles[u]?['photoURL'] ?? '') as String;
-        // Only a handful per friend — the merge below keeps just the top
-        // [limit] across everyone anyway, so fetching each friend's full 30
-        // here (like PublicProfileScreen does for one person) would mean
-        // reading hundreds of docs just to discard nearly all of them.
-        final movies = await userWatchedMovies(u, limit: 5);
-        return movies
-            .map((m) => {...m, 'actorName': name, 'actorPhoto': photo, 'actorUid': u})
-            .toList();
-      } catch (_) {
-        return <Map<String, dynamic>>[];
-      }
-    }));
+    final lists = await Future.wait(
+      uids.map((u) async {
+        try {
+          final name = (profiles[u]?['name'] ?? '') as String;
+          final photo = (profiles[u]?['photoURL'] ?? '') as String;
+          // Only a handful per friend — the merge below keeps just the top
+          // [limit] across everyone anyway, so fetching each friend's full 30
+          // here (like PublicProfileScreen does for one person) would mean
+          // reading hundreds of docs just to discard nearly all of them.
+          final movies = await userWatchedMovies(u, limit: 5);
+          return movies
+              .map(
+                (m) => {
+                  ...m,
+                  'actorName': name,
+                  'actorPhoto': photo,
+                  'actorUid': u,
+                },
+              )
+              .toList();
+        } catch (_) {
+          return <Map<String, dynamic>>[];
+        }
+      }),
+    );
     final all = lists.expand((e) => e).toList();
     all.sort((a, b) {
       final ta = a['watchedAt'];
@@ -227,7 +280,9 @@ class SocialService {
   /// representative (poster/rating fields), and every contributor lands in
   /// its `friends` list, in the same newest-first order.
   List<Map<String, dynamic>> _groupByContent(
-      List<Map<String, dynamic>> items, int limit) {
+    List<Map<String, dynamic>> items,
+    int limit,
+  ) {
     final order = <int>[];
     final representative = <int, Map<String, dynamic>>{};
     final friends = <int, List<Map<String, dynamic>>>{};
@@ -258,28 +313,40 @@ class SocialService {
   /// overall show rating (set via TvTrackingService.setRating), present
   /// directly on the show doc.
   Future<List<Map<String, dynamic>>> friendsWatchedShows(
-      List<String> followingUids, {int limit = 20}) async {
+    List<String> followingUids, {
+    int limit = 20,
+  }) async {
     if (followingUids.isEmpty) return [];
     final uids = followingUids.take(20).toList();
     final profiles = await _profilesByUid(uids);
-    final lists = await Future.wait(uids.map((u) async {
-      try {
-        final name = (profiles[u]?['name'] ?? '') as String;
-        final photo = (profiles[u]?['photoURL'] ?? '') as String;
-        // A bit more headroom than the movies fetch (7 vs. 5): some of the
-        // most-recently-updated shows can be watchlist-only (watchedCount 0)
-        // and get filtered out below, so a slightly larger pull keeps a
-        // margin against under-filling this friend's slot in the merge.
-        final shows = (await userShows(u, limit: 7))
-            .where((s) => ((s['watchedCount'] ?? 0) as num) > 0)
-            .toList();
-        return shows
-            .map((s) => {...s, 'actorName': name, 'actorPhoto': photo, 'actorUid': u})
-            .toList();
-      } catch (_) {
-        return <Map<String, dynamic>>[];
-      }
-    }));
+    final lists = await Future.wait(
+      uids.map((u) async {
+        try {
+          final name = (profiles[u]?['name'] ?? '') as String;
+          final photo = (profiles[u]?['photoURL'] ?? '') as String;
+          // A bit more headroom than the movies fetch (7 vs. 5): some of the
+          // most-recently-updated shows can be watchlist-only (watchedCount 0)
+          // and get filtered out below, so a slightly larger pull keeps a
+          // margin against under-filling this friend's slot in the merge.
+          final shows = (await userShows(
+            u,
+            limit: 7,
+          )).where((s) => ((s['watchedCount'] ?? 0) as num) > 0).toList();
+          return shows
+              .map(
+                (s) => {
+                  ...s,
+                  'actorName': name,
+                  'actorPhoto': photo,
+                  'actorUid': u,
+                },
+              )
+              .toList();
+        } catch (_) {
+          return <Map<String, dynamic>>[];
+        }
+      }),
+    );
     final all = lists.expand((e) => e).toList();
     all.sort((a, b) {
       final ta = a['updatedAt'];
@@ -296,11 +363,12 @@ class SocialService {
     final me = uid;
     if (me == null || me == targetUid) return;
     final batch = _db.batch();
-    batch.set(_users.doc(targetUid),
-        {'followers': FieldValue.arrayUnion([me])}, SetOptions(merge: true));
-    batch.set(_users.doc(me),
-        {'following': FieldValue.arrayUnion([targetUid])},
-        SetOptions(merge: true));
+    batch.set(_users.doc(targetUid), {
+      'followers': FieldValue.arrayUnion([me]),
+    }, SetOptions(merge: true));
+    batch.set(_users.doc(me), {
+      'following': FieldValue.arrayUnion([targetUid]),
+    }, SetOptions(merge: true));
     await batch.commit();
   }
 
@@ -318,20 +386,22 @@ class SocialService {
     final targetExists = await _profileExists(targetUid);
     final batch = _db.batch();
     if (targetExists) {
-      batch.set(_users.doc(targetUid),
-          {'followers': FieldValue.arrayRemove([me])}, SetOptions(merge: true));
+      batch.set(_users.doc(targetUid), {
+        'followers': FieldValue.arrayRemove([me]),
+      }, SetOptions(merge: true));
     }
-    batch.set(_users.doc(me),
-        {'following': FieldValue.arrayRemove([targetUid])},
-        SetOptions(merge: true));
+    batch.set(_users.doc(me), {
+      'following': FieldValue.arrayRemove([targetUid]),
+    }, SetOptions(merge: true));
     await batch.commit();
   }
 
   // -------------------------------------------------------------- blocking --
 
   /// UIDs the current user has blocked (their comments/content are hidden).
-  Stream<List<String>> blockedStream() => myStream()
-      .map((d) => (d?['blocked'] as List?)?.cast<String>() ?? const <String>[]);
+  Stream<List<String>> blockedStream() => myStream().map(
+    (d) => (d?['blocked'] as List?)?.cast<String>() ?? const <String>[],
+  );
 
   /// Blocks a user. Exactly what changes:
   ///  * their uid is added to *your* `blocked` list (their comments/content
@@ -348,19 +418,17 @@ class SocialService {
     if (me == null || me == targetUid) return;
     final targetExists = await _profileExists(targetUid);
     final batch = _db.batch();
-    batch.set(
-        _users.doc(me),
-        {
-          'blocked': FieldValue.arrayUnion([targetUid]),
-          'following': FieldValue.arrayRemove([targetUid]),
-          'followers': FieldValue.arrayRemove([targetUid]),
-        },
-        SetOptions(merge: true));
+    batch.set(_users.doc(me), {
+      'blocked': FieldValue.arrayUnion([targetUid]),
+      'following': FieldValue.arrayRemove([targetUid]),
+      'followers': FieldValue.arrayRemove([targetUid]),
+    }, SetOptions(merge: true));
     // Remove me from their followers (the one field of theirs the rules let
     // us touch) so I no longer show up as following them.
     if (targetExists) {
-      batch.set(_users.doc(targetUid),
-          {'followers': FieldValue.arrayRemove([me])}, SetOptions(merge: true));
+      batch.set(_users.doc(targetUid), {
+        'followers': FieldValue.arrayRemove([me]),
+      }, SetOptions(merge: true));
     }
     await batch.commit();
   }
@@ -368,8 +436,8 @@ class SocialService {
   Future<void> unblock(String targetUid) async {
     final me = uid;
     if (me == null) return;
-    await _users.doc(me).set(
-        {'blocked': FieldValue.arrayRemove([targetUid])},
-        SetOptions(merge: true));
+    await _users.doc(me).set({
+      'blocked': FieldValue.arrayRemove([targetUid]),
+    }, SetOptions(merge: true));
   }
 }

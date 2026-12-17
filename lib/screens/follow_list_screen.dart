@@ -10,16 +10,29 @@ import 'package:watch_verse/widgets/social_widgets.dart';
 class FollowListScreen extends StatefulWidget {
   final String title;
   final List<String> userIds;
-  const FollowListScreen(
-      {super.key, required this.title, required this.userIds});
+
+  /// True when this is the signed-in user's own list: deleted accounts found
+  /// while loading are then removed from their `followers`/`following`.
+  final bool isOwn;
+  const FollowListScreen({
+    super.key,
+    required this.title,
+    required this.userIds,
+    this.isOwn = false,
+  });
 
   @override
   State<FollowListScreen> createState() => _FollowListScreenState();
 }
 
 class _FollowListScreenState extends State<FollowListScreen> {
-  late final Future<List<Map<String, dynamic>>> _future =
-      SocialService.instance.usersByIds(widget.userIds);
+  late final Future<List<Map<String, dynamic>>> _future = SocialService.instance
+      .usersByIds(
+        widget.userIds,
+        onMissing: widget.isOwn
+            ? SocialService.instance.pruneMissingFromMine
+            : null,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +53,10 @@ class _FollowListScreenState extends State<FollowListScreen> {
 
   Widget _empty(BuildContext context) {
     return Center(
-      child: Text(AppLocalizations.of(context)!.followListEmptyMessage,
-          style: TextStyle(color: context.colors.textSecondary)),
+      child: Text(
+        AppLocalizations.of(context)!.followListEmptyMessage,
+        style: TextStyle(color: context.colors.textSecondary),
+      ),
     );
   }
 }

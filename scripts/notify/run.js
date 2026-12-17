@@ -38,15 +38,18 @@ admin.initializeApp({ credential: admin.credential.cert(JSON.parse(serviceAccoun
 const db = admin.firestore();
 const messaging = admin.messaging();
 
-/** Sends a push to one user's stored token, if any; logs (doesn't throw) on failure. */
+/** Sends a push to one user's stored token, if any; logs (doesn't throw) on
+ *  failure. Returns true only when FCM accepted the message. */
 async function sendToUser(uid, title, body, data) {
   const snap = await db.collection('users').doc(uid).get();
   const token = snap.data()?.fcmToken;
-  if (!token) return;
+  if (!token) return false;
   try {
     await messaging.send({ token, notification: { title, body }, data });
+    return true;
   } catch (err) {
     console.warn(`Failed to notify ${uid}: ${err.message}`);
+    return false;
   }
 }
 
@@ -186,17 +189,17 @@ async function notifyMovieReleases() {
     for (const doc of movies.docs) {
       const m = doc.data();
       if (m.status !== 'watchlist') continue;
-      await sendToUser(user.id, 'Out today', `${m.title} from your watchlist is released today. 🍿`, {
+      const ok = await sendToUser(user.id, 'Out today', `${m.title} from your watchlist is released today. 🍿`, {
         type: 'movie-release',
         id: String(m.id),
         title: m.title || '',
         posterPath: m.posterPath || '',
         mediaType: 'movie',
       });
-      sent++;
+      if (ok) sent++;
     }
   }
-  console.log(`[movie-release] ${sent} notification(s) for ${date}`);
+  console.log(`[movie-release] ${sent} notification(s) sent for ${date}`);
 }
 
 /** Adds one event to [uid]'s daily activity digest (count + up to 3 distinct
@@ -340,6 +343,19 @@ async function main() {
     case 'digest-flush':
       await flushDigests();
       break;
+    case 'test-push': {
+      // Manual delivery check (workflow_dispatch only): one push to TEST_UID.
+      const uid = process.env.TEST_UID;
+      if (!uid) throw new Error('test-push needs the test_uid input.');
+      const snap = await db.collection('users').doc(uid).get();
+      if (!snap.data()?.fcmToken) throw new Error(`User ${uid} has no fcmToken stored.`);
+      const ok = await sendToUser(uid, 'Test notification', 'Reelog notifications are working. ✅', {
+        type: 'test',
+      });
+      if (!ok) throw new Error('Test push failed (see the warning above).');
+      console.log(`[test-push] delivered to FCM for ${uid}`);
+      break;
+    }
     default:
       throw new Error(`Unknown NOTIFY_MODE: ${mode}`);
   }

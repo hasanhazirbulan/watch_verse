@@ -56,7 +56,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         MovieService.instance.backfillDetails(),
         TvTrackingService.instance.backfillAllShowDetails(),
       ]);
-      await userRef.set({'timeStatsBackfilledV2': true}, SetOptions(merge: true));
+      await userRef.set({
+        'timeStatsBackfilledV2': true,
+      }, SetOptions(merge: true));
     } catch (e) {
       debugPrint('Profile: time-stats backfill failed: $e');
     }
@@ -67,9 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final l10n = AppLocalizations.of(context)!;
     final user = AppFirebase.auth.currentUser;
     if (user == null) {
-      return Scaffold(
-        body: Center(child: Text(l10n.profileSignInPrompt)),
-      );
+      return Scaffold(body: Center(child: Text(l10n.profileSignInPrompt)));
     }
 
     return Scaffold(
@@ -103,7 +103,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-
   Widget _header(User user, AppLocalizations l10n) {
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: AppFirebase.firestore
@@ -127,13 +126,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: CircleAvatar(
                 radius: 40,
                 backgroundColor: context.colors.surfaceAlt,
-                backgroundImage:
-                    avatarImageProvider(photoURL),
+                backgroundImage: avatarImageProvider(photoURL),
                 child: photoURL.isEmpty
                     ? Text(
                         (user.email ?? '?').substring(0, 1).toUpperCase(),
                         style: const TextStyle(
-                            fontSize: 28, fontWeight: FontWeight.bold),
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
                       )
                     : null,
               ),
@@ -158,9 +158,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: context.colors.textSecondary,
-                    fontSize: 13,
-                    fontStyle: FontStyle.italic),
+                  color: context.colors.textSecondary,
+                  fontSize: 13,
+                  fontStyle: FontStyle.italic,
+                ),
               ),
             ],
           ],
@@ -183,10 +184,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             _countButton(l10n.profileFollowers, followers),
             Container(
-                width: 1,
-                height: 28,
-                color: Colors.white12,
-                margin: const EdgeInsets.symmetric(horizontal: 24)),
+              width: 1,
+              height: 28,
+              color: Colors.white12,
+              margin: const EdgeInsets.symmetric(horizontal: 24),
+            ),
             _countButton(l10n.profileFollowing, following),
           ],
         );
@@ -199,19 +201,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onTap: uids.isEmpty
           ? null
           : () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) =>
-                        FollowListScreen(title: label, userIds: uids)),
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    FollowListScreen(title: label, userIds: uids, isOwn: true),
               ),
+            ),
       child: Column(
         children: [
-          Text('${uids.length}',
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          Text(label,
-              style:
-                  TextStyle(color: context.colors.textMuted, fontSize: 12)),
+          Text(
+            '${uids.length}',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          Text(
+            label,
+            style: TextStyle(color: context.colors.textMuted, fontSize: 12),
+          ),
         ],
       ),
     );
@@ -232,7 +237,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _statsRail() {
     final l10n = AppLocalizations.of(context)!;
     void openStats() => Navigator.push(
-        context, MaterialPageRoute(builder: (_) => const WatchStatsScreen()));
+      context,
+      MaterialPageRoute(builder: (_) => const WatchStatsScreen()),
+    );
     return SizedBox(
       height: 116,
       child: ListView(
@@ -243,8 +250,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: StreamBuilder<List<Map<String, dynamic>>>(
               stream: MovieService.instance.watchedStream(),
               builder: (context, snap) => _statTile(
-                  Icons.movie_rounded, '${(snap.data ?? const []).length}',
-                  l10n.profileFilms),
+                Icons.movie_rounded,
+                '${(snap.data ?? const []).length}',
+                l10n.profileFilms,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -254,9 +263,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               stream: TvTrackingService.instance.trackedShowsStream(),
               builder: (context, snap) {
                 final eps = (snap.data ?? const []).fold<int>(
-                    0, (acc, s) => acc + ((s['watchedCount'] ?? 0) as int));
+                  0,
+                  (acc, s) => acc + ((s['watchedCount'] ?? 0) as int),
+                );
                 return _statTile(
-                    Icons.check_circle_rounded, '$eps', l10n.profileEpisodes);
+                  Icons.check_circle_rounded,
+                  '$eps',
+                  l10n.profileEpisodes,
+                );
               },
             ),
           ),
@@ -268,12 +282,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: StreamBuilder<List<Map<String, dynamic>>>(
                 stream: MovieService.instance.watchedStream(),
                 builder: (context, snap) {
-                  final minutes = (snap.data ?? const []).fold<int>(0,
-                      (acc, m) => acc + ((m['runtime'] ?? 0) as num).toInt());
+                  final minutes = (snap.data ?? const []).fold<int>(
+                    0,
+                    (acc, m) => acc + ((m['runtime'] ?? 0) as num).toInt(),
+                  );
                   return _statTile(
-                      Icons.movie_filter_rounded,
-                      formatWatchDuration(context, minutes),
-                      l10n.profileMovieTimeSpent);
+                    Icons.movie_filter_rounded,
+                    formatWatchDuration(context, minutes),
+                    l10n.profileMovieTimeSpent,
+                  );
                 },
               ),
             ),
@@ -287,12 +304,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 stream: TvTrackingService.instance.trackedShowsStream(),
                 builder: (context, snap) {
                   final minutes = (snap.data ?? const []).fold<int>(
-                      0,
-                      (acc, s) =>
-                          acc + ((s['watchedMinutes'] ?? 0) as num).toInt());
-                  return _statTile(Icons.timer_rounded,
-                      formatWatchDuration(context, minutes),
-                      l10n.profileShowTimeSpent);
+                    0,
+                    (acc, s) =>
+                        acc + ((s['watchedMinutes'] ?? 0) as num).toInt(),
+                  );
+                  return _statTile(
+                    Icons.timer_rounded,
+                    formatWatchDuration(context, minutes),
+                    l10n.profileShowTimeSpent,
+                  );
                 },
               ),
             ),
@@ -310,8 +330,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const YearInReviewScreen())),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const YearInReviewScreen()),
+        ),
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
@@ -326,19 +348,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.yirEntryTitle('$year'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800)),
-                    Text(l10n.yirEntrySubtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            fontSize: 12)),
+                    Text(
+                      l10n.yirEntryTitle('$year'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      l10n.yirEntrySubtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 12,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -367,15 +395,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             Icon(icon, color: context.colors.primary, size: 20),
             const SizedBox(height: 5),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 2),
-            Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    TextStyle(color: context.colors.textMuted, fontSize: 12)),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: context.colors.textMuted, fontSize: 12),
+            ),
           ],
         ),
       ),
@@ -393,7 +423,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context, snap) {
         final items = snap.data ?? const <Map<String, dynamic>>[];
         final bySlot = List<Map<String, dynamic>?>.filled(
-            MovieService.showcaseSlots, null);
+          MovieService.showcaseSlots,
+          null,
+        );
         for (final m in items) {
           final slot = (m['showcaseSlot'] as num?)?.toInt();
           if (slot != null && slot >= 0 && slot < bySlot.length) {
@@ -404,7 +436,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader(
-                title: AppLocalizations.of(context)!.profileFavoritesTitle),
+              title: AppLocalizations.of(context)!.profileFavoritesTitle,
+            ),
             // Three poster-sized slots, not three tablet-sized ones: on a
             // wide window the row stops growing at ~150 pt per slot.
             ReadablePadding(
@@ -457,18 +490,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: AspectRatio(
               aspectRatio: 96 / 130,
               child: TmdbImage(
-                url: Tmdb.poster((m['posterPath'] ?? '') as String,
-                    size: 'w185'),
+                url: Tmdb.poster(
+                  (m['posterPath'] ?? '') as String,
+                  size: 'w185',
+                ),
                 placeholderIcon: Icons.movie_rounded,
               ),
             ),
           ),
           const SizedBox(height: 6),
-          Text((m['title'] ?? '') as String,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(
+            (m['title'] ?? '') as String,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -482,22 +518,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(
-                color: context.colors.textMuted.withValues(alpha: 0.4),
-                width: 1.3),
+              color: context.colors.textMuted.withValues(alpha: 0.4),
+              width: 1.3,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.favorite_border_rounded,
-                    color: context.colors.textMuted, size: 22),
+                Icon(
+                  Icons.favorite_border_rounded,
+                  color: context.colors.textMuted,
+                  size: 22,
+                ),
                 const SizedBox(height: 6),
-                Text('${slot + 1}',
-                    style: TextStyle(
-                        color: context.colors.textMuted,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13)),
+                Text(
+                  '${slot + 1}',
+                  style: TextStyle(
+                    color: context.colors.textMuted,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
               ],
             ),
           ),
@@ -542,8 +585,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
-          constraints:
-              BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.7,
+          ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
             child: Column(
@@ -561,9 +605,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(l10n.profileShowcasePickerTitle,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w800)),
+                Text(
+                  l10n.profileShowcasePickerTitle,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Flexible(
                   child: StreamBuilder<List<Map<String, dynamic>>>(
@@ -575,9 +623,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       if (pickable.isEmpty) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 24),
-                          child: Text(l10n.profileFavoritesEmptyHint,
-                              style:
-                                  TextStyle(color: context.colors.textMuted)),
+                          child: Text(
+                            l10n.profileFavoritesEmptyHint,
+                            style: TextStyle(color: context.colors.textMuted),
+                          ),
                         );
                       }
                       return ListView.builder(
@@ -594,18 +643,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 height: 56,
                                 child: TmdbImage(
                                   url: Tmdb.poster(
-                                      (m['posterPath'] ?? '') as String,
-                                      size: 'w185'),
+                                    (m['posterPath'] ?? '') as String,
+                                    size: 'w185',
+                                  ),
                                   placeholderIcon: Icons.movie_rounded,
                                 ),
                               ),
                             ),
-                            title: Text((m['title'] ?? '') as String,
-                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                            title: Text(
+                              (m['title'] ?? '') as String,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             onTap: () {
                               Navigator.pop(ctx);
                               MovieService.instance.setShowcaseSlot(
-                                  (m['id'] as num).toInt(), slot);
+                                (m['id'] as num).toInt(),
+                                slot,
+                              );
                             },
                           );
                         },
@@ -630,13 +685,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context, snap) => StreamBuilder<List<Map<String, dynamic>>>(
         stream: TvTrackingService.instance.trackedShowsStream(),
         builder: (context, showsSnap) => _buildRecentTrays(
-            snap.data ?? const [], showsSnap.data ?? const []),
+          snap.data ?? const [],
+          showsSnap.data ?? const [],
+        ),
       ),
     );
   }
 
   Widget _buildRecentTrays(
-      List<Map<String, dynamic>> items, List<Map<String, dynamic>> shows) {
+    List<Map<String, dynamic>> items,
+    List<Map<String, dynamic>> shows,
+  ) {
     final movies = items.where((a) => a['kind'] == 'movie').toList();
     final series = seriesTrayItems(shows);
     if (movies.isEmpty && series.isEmpty) return const SizedBox.shrink();
@@ -648,24 +707,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _recentTray(
             l10n.profileMoviesTitle,
             movies,
-            () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const WatchedMoviesScreen())),
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const WatchedMoviesScreen()),
+            ),
           ),
         if (series.isNotEmpty)
           _recentTray(
             l10n.profileSeriesTitle,
             series,
             () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => const UpNextScreen(initialTab: 1))),
+              context,
+              MaterialPageRoute(
+                builder: (_) => const UpNextScreen(initialTab: 1),
+              ),
+            ),
           ),
       ],
     );
   }
 
   Widget _recentTray(
-      String title, List<Map<String, dynamic>> items, VoidCallback onSeeAll) {
+    String title,
+    List<Map<String, dynamic>> items,
+    VoidCallback onSeeAll,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -674,34 +740,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: title,
           trailing: GestureDetector(
             onTap: onSeeAll,
-            child: Text(l10n.profileSeeAll,
-                style: TextStyle(
-                    color: context.colors.primary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13)),
+            child: Text(
+              l10n.profileSeeAll,
+              style: TextStyle(
+                color: context.colors.primary,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
           ),
         ),
         // More (not bigger) posters per row on wide windows.
-        LayoutBuilder(builder: (context, constraints) {
-          final columns = posterColumns(constraints.maxWidth - 32,
-              compact: _gridColumns, minTileWidth: 120);
-          return GridView.count(
-            crossAxisCount: columns,
-            shrinkWrap: true,
-            // The page already scrolls; let the grid size itself to its
-            // content.
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            // Real poster art is 2:3 — the old 96x120 tile cropped every one.
-            childAspectRatio: 2 / 3,
-            children: [
-              for (final item in items.take(columns * _gridRows))
-                _recentPoster(item),
-            ],
-          );
-        }),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = posterColumns(
+              constraints.maxWidth - 32,
+              compact: _gridColumns,
+              minTileWidth: 120,
+            );
+            return GridView.count(
+              crossAxisCount: columns,
+              shrinkWrap: true,
+              // The page already scrolls; let the grid size itself to its
+              // content.
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              // Real poster art is 2:3 — the old 96x120 tile cropped every one.
+              childAspectRatio: 2 / 3,
+              children: [
+                for (final item in items.take(columns * _gridRows))
+                  _recentPoster(item),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 20),
       ],
     );
@@ -723,10 +797,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final sub = isMovie
         ? l10n.profileMovieLabel
         : kind == 'show'
-            ? l10n.profileSeriesTitle
-            : kind == 'season'
-            ? l10n.profileSeasonLabel('${a['season'] ?? ''}')
-            : l10n.profileEpisodeLabel('${a['season'] ?? ''}', '${a['episode'] ?? ''}');
+        ? l10n.profileSeriesTitle
+        : kind == 'season'
+        ? l10n.profileSeasonLabel('${a['season'] ?? ''}')
+        : l10n.profileEpisodeLabel(
+            '${a['season'] ?? ''}',
+            '${a['episode'] ?? ''}',
+          );
     return Semantics(
       label: '$title, $sub',
       button: true,
@@ -763,7 +840,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 /// (already newest-`updatedAt` first) rather than the activity log: adding a
 /// show, the batch "catch up" and the IMDb import write no activity entry,
 /// so an activity-only tray left those shows off the profile.
-List<Map<String, dynamic>> seriesTrayItems(List<Map<String, dynamic>> shows) => [
+List<Map<String, dynamic>> seriesTrayItems(List<Map<String, dynamic>> shows) =>
+    [
       for (final s in shows)
         if (s['id'] is num)
           {

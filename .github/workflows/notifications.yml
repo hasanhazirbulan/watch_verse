@@ -34,6 +34,11 @@ on:
           - movie-release
           - digest-flush
           - activity-poll
+          - test-push
+      test_uid:
+        description: "test-push only: Firebase uid to send a test notification to"
+        required: false
+        type: string
 
 jobs:
   notify:
@@ -71,4 +76,5 @@ jobs:
           NOTIFY_MODE: ${{ steps.mode.outputs.value }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TEST_UID: ${{ github.event.inputs.test_uid }}
         run: node run.js

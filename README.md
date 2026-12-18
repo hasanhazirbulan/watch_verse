@@ -24,6 +24,17 @@
 
 ---
 
+## Project retrospective
+
+**Problem.** A watchlist doesn't answer what fits tonight, what friends share, or where viewers stopped.
+
+**Engineering decision & trade-off.** Keep decision features in testable Dart logic; base spoiler-safe recaps on watched episodes only.
+
+**What changed / evidence.** App provides time-budgeted suggestions, shared lists and recaps; README documents ~580 tests including 180 layout checks. No engagement metric.
+
+**What I would do differently today.** Measure time-to-choice with pairs and recap usefulness with returning viewers; prioritize from observed feedback.
+
+
 ## What makes it different
 
 Most trackers are a watchlist plus a log. Reelog uses that data to help you decide what to watch.
